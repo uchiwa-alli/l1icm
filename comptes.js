@@ -137,17 +137,20 @@ tAc.onclick = function () { location.hash = "acad"; };
 $("qhero").parentNode.insertBefore(tAc, $("qhero"));
 function seenCf() { try { return !!localStorage.getItem("l1icm_cf_vu"); } catch (e) { return false; } }
 var tSond = mkTile("t-sond", "🏆"); tSond.hidden = true;
+var tApl = mkTile("t-apl", "📋"); tApl.hidden = true; tApl.querySelector("b").textContent = "Faire l’appel"; tApl.querySelector("span").textContent = "Présents, absents, retards"; tApl.onclick = function () { location.hash = "appel"; };
 
 function mkSec(id) { var s = document.createElement("section"); s.className = "view"; s.id = id; $("app").appendChild(s); return s; }
-mkSec("v-compte"); mkSec("v-admin"); mkSec("v-conf"); mkSec("v-sondages"); mkSec("v-acad");
+mkSec("v-compte"); mkSec("v-admin"); mkSec("v-conf"); mkSec("v-sondages"); mkSec("v-acad"); mkSec("v-appel");
 var gate = $("gate"); if (!gate) { gate = document.createElement("div"); gate.id = "gate"; document.body.appendChild(gate); }
 var blk = document.createElement("div"); blk.id = "blk"; blk.hidden = true; document.body.appendChild(blk);
 
-title.compte = "Mon compte"; title.admin = "Espace admin"; title.conf = "Confessions"; title.sondages = "Qui est le plus… ?"; title.acad = "Académie";
+title.compte = "Mon compte"; title.admin = "Espace admin"; title.conf = "Confessions"; title.sondages = "Qui est le plus… ?"; title.acad = "Académie"; title.appel = "Appel";
 var _go = window.go;
 window.go = function (v) {
   if (MUST && !allowed()) return;                /* aucune page interne sans compte actif, même en tapant l'URL (#admin, #quiz…) */
   if (v === "admin" && !isAdmin) { if (ST === "load") { _go("compte"); return; } location.hash = "compte"; return; }
+  if ((v === "conf" || v === "sondages") && isTch()) { location.hash = "home"; return; }
+  if (v === "appel" && !canPost()) { location.hash = "home"; return; }
   if (v !== "acad" && AC && AC.run && AC.page === "run") acAbort();
   _go(v);
   if (v === "cls") loadProfils();
@@ -155,6 +158,8 @@ window.go = function (v) {
   if (v === "acad") viewAcad();
   if (v === "sondages") viewSond();
   if (v === "news") viewNews();
+  if (v === "les") viewLes();
+  if (v === "appel") viewAppel();
   if (v === "compte") viewCompte();
   if (v === "admin") loadAdmin();
 };
@@ -190,9 +195,12 @@ function fr(e) {
   })[c] || (e && e.message) || "Une erreur est survenue.";
 }
 function eff(p) { if (p.statut === "suspendu" && p.jusqua && ms(p.jusqua) && ms(p.jusqua) < Date.now()) return "actif"; return p.statut; }
-function rowByNum(n) { for (var i = 0; i < ROWS.length; i++) if (ROWS[i].nums.indexOf(n) > -1) return ROWS[i]; return null; }
-function nbHTML(r) { return '<div class="nb g' + r.g + '"><b' + (r.nums.length > 1 ? ' class="m"' : "") + ">" + r.nums.join(" · ") + "</b><small>GROUPE " + r.g + "</small></div>"; }
-function nbU(u) { var g = u.num <= G1 ? 1 : 2; return '<div class="nb g' + g + '"><b>' + u.num + "</b><small>GROUPE " + g + "</small></div>"; }
+var PL = (window.PROFS || []).map(function (p) { return { n: p.n, g: 1, nums: p.nums, prof: true }; });   /* profs : numéros 901 et plus */
+function ALL() { return ROWS.concat(PL); }
+function rowByNum(n) { var A = ALL(); for (var i = 0; i < A.length; i++) if (A[i].nums.indexOf(n) > -1) return A[i]; return null; }
+function isTch() { return !!prof && +prof.id >= 900; }
+function nbHTML(r) { if (r.prof) return '<div class="nb g1"><b>' + r.nums[0] + "</b><small>PROF</small></div>"; return '<div class="nb g' + r.g + '"><b' + (r.nums.length > 1 ? ' class="m"' : "") + ">" + r.nums.join(" · ") + "</b><small>GROUPE " + r.g + "</small></div>"; }
+function nbU(u) { if (u.num >= 900) return '<div class="nb g1"><b>' + u.num + "</b><small>PROF</small></div>"; var g = u.num <= G1 ? 1 : 2; return '<div class="nb g' + g + '"><b>' + u.num + "</b><small>GROUPE " + g + "</small></div>"; }
 
 /* ---------- Authentification ---------- */
 /* Accès autorisé = administrateur (document admins/<uid> lu sur Firestore) OU élève dont le profil est « actif ».
@@ -202,7 +210,7 @@ function stopWatch() { if (unsub) { try { unsub(); } catch (e) {} unsub = null; 
 function wipe() {                                /* efface tout ce qui est privé quand la session se termine */
   AD = {}; welcome = false; pfDirty = false; pfPhoto = ""; pubAt = 0; pubSt = 0;
   Object.keys(PUB).forEach(function (k) { delete PUB[k]; }); if (typeof pp === "function") pp();
-  $("v-admin").innerHTML = ""; $("v-compte").innerHTML = ""; $("v-conf").innerHTML = ""; $("v-sondages").innerHTML = ""; SD = { list: [], mine: {} }; AC = { doc: null, st: 0, page: "hub", run: null, board: null, tab: "sem", chain: null, err: "" }; CF = { posts: [], auth: {}, pend: [], mine: [], com: {}, open: {} };
+  $("v-admin").innerHTML = ""; $("v-appel").innerHTML = ""; $("v-compte").innerHTML = ""; $("v-conf").innerHTML = ""; $("v-sondages").innerHTML = ""; SD = { list: [], mine: {} }; AC = { doc: null, st: 0, page: "hub", run: null, board: null, tab: "sem", chain: null, err: "" }; CF = { posts: [], auth: {}, pend: [], mine: [], com: {}, open: {} };
   _go("home");
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
 }
@@ -274,7 +282,7 @@ function authUI(box, mode) {
       '<label>Mot de passe<input type="password" name="pw" autocomplete="current-password" required></label>' +
       '<button class="qgo" type="submit">Se connecter</button><p class="msg f"></p></form>';
   } else {
-    h += '<p class="sub" style="margin:0 0 6px;font-size:14px">Réservé aux élèves de la classe. Retrouve ton nom dans la liste.</p>' +
+    h += '<p class="sub" style="margin:0 0 6px;font-size:14px">Élèves et professeurs de la classe : retrouve ton nom dans la liste.</p>' +
       '<form class="fm"><label>Ton nom ou ton numéro<input type="text" name="s" autocomplete="off" placeholder="ex. RAKOTO ou 194"></label>' +
       '<div class="pk"></div><div class="cho" hidden></div>' +
       '<label>Mot de passe (6 caractères minimum)<input type="password" name="pw" autocomplete="new-password" required></label>' +
@@ -297,12 +305,12 @@ function authUI(box, mode) {
   s.oninput = function () {
     var q = s.value.trim(); pk.innerHTML = "";
     var isN = /^\d+$/.test(q); if (!q || (!isN && q.length < 2)) return;
-    var k = nkey(q), L = ROWS.filter(function (r) { return isN ? r.nums.indexOf(+q) > -1 : nkey(r.n).indexOf(k) > -1; }).slice(0, 6);
-    pk.innerHTML = L.length ? L.map(function (r) { return '<button type="button" data-i="' + ROWS.indexOf(r) + '">' + nbHTML(r) + "<span>" + E(r.n) + "</span></button>"; }).join("")
-      : '<span class="hint">Aucun élève trouvé. Seuls les élèves de la liste de la classe peuvent s’inscrire.</span>';
+    var k = nkey(q), L = ALL().filter(function (r) { return isN ? r.nums.indexOf(+q) > -1 : nkey(r.n).indexOf(k) > -1; }).slice(0, 6);
+    pk.innerHTML = L.length ? L.map(function (r) { return '<button type="button" data-i="' + ALL().indexOf(r) + '">' + nbHTML(r) + "<span>" + E(r.n) + "</span></button>"; }).join("")
+      : '<span class="hint">Aucun nom trouvé. Seuls les élèves et professeurs de la liste peuvent s’inscrire.</span>';
     pk.querySelectorAll("button").forEach(function (b) {
       b.onclick = function () {
-        sel = ROWS[+b.dataset.i]; pk.innerHTML = ""; s.parentNode.hidden = true; cho.hidden = false;
+        sel = ALL()[+b.dataset.i]; pk.innerHTML = ""; s.parentNode.hidden = true; cho.hidden = false;
         cho.innerHTML = nbHTML(sel) + "<span>" + E(sel.n) + '</span><button type="button">Changer</button>';
         cho.querySelector("button").onclick = function () { sel = null; cho.hidden = true; s.parentNode.hidden = false; s.value = ""; s.focus(); };
       };
@@ -325,10 +333,10 @@ function render() {
   var ok = allowed(), blocked = ST === "in" && !isAdmin && !!prof && !ok;
   acc.textContent = ok ? (isAdmin ? "🛡️" : "👤 " + prof.num) : "👤";
   tAcc.querySelector("b").textContent = ok ? "Mon compte" : "Compte";
-  tAcc.querySelector("span").textContent = ok ? (isAdmin ? "Connecté en admin" : "N° " + prof.num + " · Groupe " + (prof.num <= G1 ? 1 : 2)) : "Connexion · Inscription";
-  tAdm.hidden = !(ok && isAdmin);
-  tConf.hidden = !ok; tConf.querySelector("small").textContent = isAdmin ? "Valider et modérer les messages" : "Anonyme pour la classe · écris, aime, commente"; tConf.querySelector("em").hidden = seenCf();
-  tSond.hidden = !ok; tSond.querySelector("b").textContent = "Qui est le plus… ?"; tSond.querySelector("span").textContent = "Vote pour tes camarades";
+  tAcc.querySelector("span").textContent = ok ? (isAdmin ? "Connecté en admin" : "N° " + prof.num + (prof.num >= 900 ? " · Professeur" : " · Groupe " + (prof.num <= G1 ? 1 : 2))) : "Connexion · Inscription";
+  tAdm.hidden = !(ok && isAdmin); tApl.hidden = !(ok && canPost());
+  tConf.hidden = !(ok && !isTch()); tConf.querySelector("small").textContent = isAdmin ? "Valider et modérer les messages" : "Anonyme pour la classe · écris, aime, commente"; tConf.querySelector("em").hidden = seenCf();
+  tSond.hidden = !(ok && !isTch()); tSond.querySelector("b").textContent = "Qui est le plus… ?"; tSond.querySelector("span").textContent = "Vote pour tes camarades";
   tAc.hidden = !(ok && acOn()); if (isAdmin) tAc.querySelector("small").textContent = "Progression et classement de la classe";
   tAdm.querySelector("b").textContent = "Espace admin";
   tAdm.querySelector("span").textContent = "Statistiques et comptes";
@@ -819,7 +827,7 @@ function acEndView() {
 }
 
 function acLoadBoard() {
-  return db.collection("progres").get().then(function (q) { var L = []; q.forEach(function (s) { var d = s.data(); d.id = s.id; L.push(d); }); AC.bl = false; AC.board = { list: L, at: Date.now() }; if (onAc() && AC.page === "board") acBoardView(); })
+  return db.collection("progres").get().then(function (q) { var L = []; q.forEach(function (s) { var d = s.data(); d.id = s.id; if (+s.id < 900) L.push(d); }); AC.bl = false; AC.board = { list: L, at: Date.now() }; if (onAc() && AC.page === "board") acBoardView(); })
     .catch(function (e) { AC.bl = false; AC.board = { list: [], err: fr(e), at: Date.now() }; if (onAc() && AC.page === "board") acBoardView(); });
 }
 function acBoardView() {
@@ -1000,7 +1008,7 @@ function manage(id) {
 
 /* ---------- Annonces publiées par les délégués (Firestore : annonces/<id>) ---------- */
 var NW = { list: [] };
-function canPost() { if (ST !== "in") return false; if (isAdmin) return true; var r = prof && rowByNum(+prof.id); return typeof isDel === "function" && isDel(r); }
+function canPost() { if (ST !== "in") return false; if (isAdmin || isTch()) return true; var r = prof && rowByNum(+prof.id); return typeof isDel === "function" && isDel(r); }
 function nwCard(a) {
   var t = ms(a.creeLe), c = t ? new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "À l’instant";
   if (a.jour) {
@@ -1008,7 +1016,7 @@ function nwCard(a) {
     if (n > 0) c += " · dans " + n + " jour" + (n > 1 ? "s" : ""); else if (n === 0) c += " · Aujourd’hui";
   }
   var mine = isAdmin || (prof && String(a.num) === String(prof.id));
-  return '<div class="card" data-id="' + E(a.id) + '"><span class="chip">' + E(c) + '</span><span class="chip">Délégué</span><b style="display:block">' + E(a.titre) + '</b><span style="display:block;white-space:pre-wrap;overflow-wrap:anywhere">' + E(a.texte) + '</span>' +
+  return '<div class="card" data-id="' + E(a.id) + '"><span class="chip">' + E(c) + '</span><span class="chip">' + (+a.num === 0 ? "Admin" : +a.num >= 900 ? "Prof" : "Délégué") + '</span><b style="display:block">' + E(a.titre) + '</b><span style="display:block;white-space:pre-wrap;overflow-wrap:anywhere">' + E(a.texte) + '</span>' +
     (a.auteur ? "<small>— " + E(a.auteur) + "</small>" : "") + (mine ? '<button class="nwdel" type="button" data-a="nwd">Supprimer</button>' : "") + "</div>";
 }
 function drawNews() { var z = $("nwl"); if (z) z.innerHTML = NW.list.map(nwCard).join(""); }
@@ -1033,5 +1041,99 @@ $("v-news").addEventListener("submit", function (e) {
   if (!t || !x) return; btn.disabled = true; m.className = "msg"; m.textContent = "Publication…";
   db.collection("annonces").add({ titre: t, texte: x, jour: f.elements.jour.value || "", num: isAdmin ? 0 : +prof.id, auteur: isAdmin ? "Admin" : (prof.nom || "Délégué"), creeLe: firebase.firestore.FieldValue.serverTimestamp() })
     .then(viewNews).catch(function (er) { m.className = "msg ko"; m.textContent = fr(er); btn.disabled = false; });
+});
+
+/* ---------- Leçons publiées par profs, délégués et admin (Firestore : lecons/<id>) ---------- */
+var LS = { list: [] };
+function myRole() { return isAdmin ? "admin" : isTch() ? "prof" : "delegue"; }
+function lsCard(l) {
+  if (!/^https:\/\//i.test(l.lien || "")) return "";
+  var who = l.role === "prof" ? "Prof" : l.role === "delegue" ? "Délégué" : "Admin", mine = isAdmin || (user && l.uid === user.uid);
+  return '<div class="card" data-id="' + E(l.id) + '"><div><b>' + E(l.matiere) + "</b><span>" + E(l.auteur || who) + " · " + E(l.titre) + '</span></div><div class="dls"><a class="dl" href="' + E(l.lien) + '" target="_blank" rel="noopener noreferrer">📖 Ouvrir</a>' + (mine ? '<button class="nwdel" type="button" data-a="lsd">Supprimer</button>' : "") + "</div></div>";
+}
+function drawLes() { var z = $("lsl"); if (z) z.innerHTML = LS.list.map(lsCard).join(""); }
+function viewLes() {
+  var v = $("v-les"), ls = $("lessons"); if (!v || !ls) return;
+  var top = $("lesdyn"); if (!top) { top = document.createElement("div"); top.id = "lesdyn"; v.insertBefore(top, ls); }
+  var opts = (typeof names !== "undefined" ? names : []).map(function (n) { return '<option value="' + E(n) + '">'; }).join("");
+  top.innerHTML = (canPost() ? '<button class="qgo" id="lso" type="button">📤 Publier une leçon</button><div class="card" id="lsf" hidden><form class="fm" id="lsform"><label>Matière<input type="text" name="mat" maxlength="40" list="lsmat" required></label><datalist id="lsmat">' + opts + '</datalist><label>Titre<input type="text" name="ti" maxlength="120" required></label><label>Lien du PDF (Google Drive : « Toute personne disposant du lien »)<input type="url" name="li" maxlength="500" placeholder="https://drive.google.com/…" required></label><button class="qgo" type="submit">Publier</button><p class="msg"></p></form></div>' : "") + '<div class="lessons" id="lsl"></div>';
+  drawLes();
+  if (!db || ST !== "in") return;
+  db.collection("lecons").orderBy("creeLe", "desc").limit(100).get().then(function (q) {
+    LS.list = q.docs.map(function (d) { var o = d.data(); o.id = d.id; return o; }); drawLes();
+  }).catch(noop);
+}
+$("v-les").addEventListener("click", function (e) {
+  if (e.target.closest("#lso")) { var f = $("lsf"); f.hidden = !f.hidden; if (!f.hidden) f.querySelector("input").focus(); return; }
+  var b = e.target.closest('[data-a="lsd"]'); if (!b) return;
+  var card = b.closest("[data-id]"); if (!card || !confirm("Supprimer cette leçon ?")) return;
+  b.disabled = true; db.doc("lecons/" + card.dataset.id).delete().then(viewLes).catch(function (er) { alert(fr(er)); b.disabled = false; });
+});
+$("v-les").addEventListener("submit", function (e) {
+  if (e.target.id !== "lsform") return; e.preventDefault(); if (!canPost() || !db) return;
+  var f = e.target, li = f.elements.li.value.trim(), btn = f.querySelector("button"), m = f.querySelector(".msg");
+  if (!/^https:\/\//i.test(li)) { m.className = "msg ko"; m.textContent = "Le lien doit commencer par https://"; return; }
+  btn.disabled = true; m.className = "msg"; m.textContent = "Publication…";
+  db.collection("lecons").add({ matiere: f.elements.mat.value.trim(), titre: f.elements.ti.value.trim(), lien: li, auteur: isAdmin ? "Admin" : (prof.nom || "Délégué"), role: myRole(), uid: user.uid, creeLe: firebase.firestore.FieldValue.serverTimestamp() })
+    .then(viewLes).catch(function (er) { m.className = "msg ko"; m.textContent = fr(er); btn.disabled = false; });
+});
+
+/* ---------- Appel (profs, délégués, admin) : Firestore appels/<id> · historique visible par les profs et l'admin seulement ---------- */
+var AP = { st: {}, g: 0, hist: [] };
+function apRows() { return ROWS.filter(function (r) { return !AP.g || r.g === AP.g; }).sort(function (a, b) { return a.nums[0] - b.nums[0]; }); }
+function apLbl(s) { return s === "a" ? "Absent" : s === "r" ? "Retard" : "Présent"; }
+function apSum() {
+  var a = 0, r = 0, t = apRows().length; Object.keys(AP.st).forEach(function (k) { if (AP.st[k] === "a") a++; else if (AP.st[k] === "r") r++; });
+  var z = $("aps"); if (z) z.textContent = (t - a - r) + " présents · " + a + " absents · " + r + " retards";
+}
+function apList() {
+  var z = $("apl"); if (!z) return;
+  z.innerHTML = apRows().map(function (r) { var n = r.nums[0], s = AP.st[n] || "p"; return '<button type="button" class="apr ' + s + '" data-n="' + n + '"><b>' + n + "</b><span>" + E(r.n) + "</span><em>" + apLbl(s) + "</em></button>"; }).join(""); apSum();
+}
+function nmOf(n) { var r = rowByNum(+n); return r ? r.n : "N° " + n; }
+function viewAppel() {
+  var v = $("v-appel"); if (!v) return; if (!canPost()) { v.innerHTML = ""; return; }
+  var d = new Date(), today = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  var opts = (typeof names !== "undefined" ? names : []).map(function (n) { return '<option value="' + E(n) + '">'; }).join(""), seeH = isAdmin || isTch();
+  AP.st = {}; AP.g = 0;
+  v.innerHTML = '<h2>Faire l’appel</h2><p class="sub">Touche un étudiant pour passer de Présent à Absent, puis Retard.</p><div class="card"><form class="fm" id="apform"><label>Matière<input type="text" name="mat" maxlength="40" list="apmat" required></label><datalist id="apmat">' + opts + '</datalist><label>Date<input type="date" name="d" value="' + today + '" required></label><label>Groupe<select name="g"><option value="0">Toute la classe</option><option value="1">Groupe 1</option><option value="2">Groupe 2</option></select></label><p class="sub" id="aps"></p><button class="qgo" type="submit">Enregistrer l’appel</button><p class="msg"></p></form></div><div id="apl" style="margin-top:12px"></div>' +
+    (seeH ? '<h2 style="margin-top:22px">Historique</h2><div id="aph">Chargement…</div>' : "");
+  apList(); if (seeH) loadHist();
+}
+function loadHist() {
+  if (!db) return;
+  db.collection("appels").orderBy("creeLe", "desc").limit(60).get().then(function (q) {
+    AP.hist = q.docs.map(function (d) { var o = d.data(); o.id = d.id; return o; }); drawHist();
+  }).catch(function (e) { var z = $("aph"); if (z) z.textContent = fr(e); });
+}
+function drawHist() {
+  var z = $("aph"); if (!z) return; var tot = {};
+  AP.hist.forEach(function (a) { (a.absents || []).forEach(function (n) { tot[n] = (tot[n] || 0) + 1; }); });
+  var top = Object.keys(tot).sort(function (x, y) { return tot[y] - tot[x]; }).slice(0, 10);
+  z.innerHTML = (top.length ? '<div class="card"><b>Absences cumulées (60 derniers appels)</b>' + top.map(function (n) { return '<p class="sub" style="margin:6px 0 0">' + E(nmOf(n)) + " · " + tot[n] + "</p>"; }).join("") + "</div>" : "") +
+    (AP.hist.map(function (a) {
+      var ab = a.absents || [], re = a.retards || [], mine = isAdmin || (user && a.uid === user.uid);
+      return '<div class="card" data-id="' + E(a.id) + '"><b>' + E(a.matiere) + '</b><span class="sub" style="display:block;margin:2px 0">' + E(a.date) + " · " + (a.groupe ? "Groupe " + a.groupe : "Toute la classe") + " · " + E(a.auteur || "") + '</span><span class="sub" style="display:block;margin:2px 0">' + ab.length + " absents · " + re.length + " retards sur " + (a.total || "?") + "</span>" +
+        (ab.length || re.length ? '<details><summary>Voir le détail</summary>' + (ab.length ? '<p class="sub">Absents : ' + ab.map(function (n) { return E(nmOf(n)); }).join(" · ") + "</p>" : "") + (re.length ? '<p class="sub">Retards : ' + re.map(function (n) { return E(nmOf(n)); }).join(" · ") + "</p>" : "") + "</details>" : "") +
+        (mine ? '<button class="nwdel" type="button" data-a="apd">Supprimer</button>' : "") + "</div>";
+    }).join("") || '<p class="sub">Aucun appel enregistré.</p>');
+}
+$("v-appel").addEventListener("click", function (e) {
+  var r = e.target.closest(".apr");
+  if (r) { var n = r.dataset.n, s = AP.st[n]; if (!s) AP.st[n] = "a"; else if (s === "a") AP.st[n] = "r"; else delete AP.st[n]; var k = AP.st[n] || "p"; r.className = "apr " + k; r.querySelector("em").textContent = apLbl(k); apSum(); return; }
+  var b = e.target.closest('[data-a="apd"]'); if (!b) return;
+  var card = b.closest("[data-id]"); if (!card || !confirm("Supprimer cet appel ?")) return;
+  b.disabled = true; db.doc("appels/" + card.dataset.id).delete().then(loadHist).catch(function (er) { alert(fr(er)); b.disabled = false; });
+});
+$("v-appel").addEventListener("change", function (e) { if (e.target.name === "g") { AP.g = +e.target.value; AP.st = {}; apList(); } });
+$("v-appel").addEventListener("submit", function (e) {
+  if (e.target.id !== "apform") return; e.preventDefault(); if (!canPost() || !db) return;
+  var f = e.target, btn = f.querySelector("button"), m = f.querySelector(".msg"), ab = [], re = [], rows = apRows();
+  rows.forEach(function (r) { var n = r.nums[0]; if (AP.st[n] === "a") ab.push(n); else if (AP.st[n] === "r") re.push(n); });
+  if (!confirm("Enregistrer l’appel : " + ab.length + " absent(s), " + re.length + " retard(s) sur " + rows.length + " ?")) return;
+  btn.disabled = true; m.className = "msg"; m.textContent = "Enregistrement…";
+  db.collection("appels").add({ matiere: f.elements.mat.value.trim(), date: f.elements.d.value, groupe: AP.g, absents: ab, retards: re, total: rows.length, auteur: isAdmin ? "Admin" : (prof.nom || "Délégué"), role: myRole(), uid: user.uid, creeLe: firebase.firestore.FieldValue.serverTimestamp() })
+    .then(function () { m.className = "msg"; m.textContent = "Appel enregistré ✅"; btn.disabled = false; if (isAdmin || isTch()) loadHist(); })
+    .catch(function (er) { m.className = "msg ko"; m.textContent = fr(er); btn.disabled = false; });
 });
 })();

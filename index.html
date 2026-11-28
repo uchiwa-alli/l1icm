@@ -250,6 +250,12 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .nwdel{border:1px solid var(--line);background:none;color:#e5484d;border-radius:99px;padding:6px 14px;font-weight:700;font-size:13px;margin-top:10px}
 #newsdyn{display:grid;gap:12px;margin-bottom:12px}#newsdyn:empty{display:none}#newsdyn .news{display:grid;gap:12px}
 #newsdyn .card small{display:block;margin-top:8px;color:var(--muted)}
+#lesdyn{display:grid;gap:12px;margin-bottom:12px}#lesdyn:empty{display:none}#lesdyn .lessons{display:grid;gap:12px}#lesdyn .dls{flex-wrap:wrap}
+.apr{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:9px 12px;margin-bottom:8px}
+.apr b{font-size:15px;color:var(--muted)}.apr span{font-weight:600;overflow-wrap:anywhere}
+.apr em{font-style:normal;font-weight:700;font-size:12.5px;border-radius:99px;padding:5px 11px;background:#dcf5e8;color:#157347}
+.apr.a{border-color:#e5484d}.apr.a em{background:#ffe0e1;color:#b4232a}.apr.r em{background:#fff1cc;color:#8a5a00}
+#v-appel select{display:block;width:100%;margin-top:5px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 </style>
 </head>
 <body>
@@ -544,6 +550,7 @@ qHero();route();
 })();
 </script>
 <script src="academie.js?v=2"></script> <script src="firebase-config.js"></script>
-<script src="comptes.js?v=4"></script>
+<script src="profs.js"></script>
+<script src="comptes.js?v=6"></script>
 </body>
 </html>
