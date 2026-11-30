@@ -329,6 +329,12 @@ function authUI(box, mode) {
 }
 
 /* ---------- Affichage ---------- */
+/* ---------- Pont vers social.js (lecture seule, aucun secret exposé) ---------- */
+window.L1 = {
+  get ok() { return allowed(); }, get db() { return db; }, get prof() { return prof; }, get admin() { return isAdmin; },
+  get canPost() { return canPost(); }, get tch() { return isTch(); }, get pub() { return PUB; }, ago: ago, fr: fr
+};
+
 function render() {
   var ok = allowed(), blocked = ST === "in" && !isAdmin && !!prof && !ok;
   acc.textContent = ok ? (isAdmin ? "🛡️" : "👤 " + prof.num) : "👤";
@@ -363,6 +369,7 @@ function render() {
   }
   if (ok && !wasOk) { wasOk = true; first(); loadProfils(true); acLoad(); route(); }
   wasOk = ok;
+  try { window.dispatchEvent(new Event("l1:render")); } catch (e) {}
   if ($("v-compte").classList.contains("on")) viewCompte();
 }
 
