@@ -223,3 +223,12 @@ h2{font-size:28px}
 .nv-dots{display:flex;gap:4px;margin:4px 0}.nv-dots i{height:5px;flex:1;border-radius:3px;background:var(--line)}.nv-dots i.on{background:var(--blue)}
 .nv-row{display:flex;justify-content:space-between;align-items:center}.nv-row #nv-x{border:0;background:none;color:var(--muted);font-weight:600;font-size:14px;padding:10px 4px}
 @media(prefers-reduced-motion:reduce){.nv-splash *,.nv-hole,.nv-hole::after,.nv-tip{animation:none!important;transition:none!important}}
+
+/* ---- Correctifs vus sur téléphone ---- */
+.bar #acc{margin-left:0!important;width:42px!important;height:42px!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--surface)!important;flex:none}
+.bar #sbtn{margin-left:auto!important}
+.bar #bell{margin-left:0!important}
+.bar #ttl{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hhero{padding:14px 16px 12px!important;min-height:0}
+.hhero #gr{line-height:1.35!important;padding-top:2px;margin:0 0 10px!important;overflow:visible}
+.sx-ring>div>span{display:grid!important;place-items:center;width:100%;height:100%}

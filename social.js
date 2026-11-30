@@ -35,6 +35,7 @@ function avatar(nom, num) {
   return '<span class="sx-av">' + (d && d.photo && JPEG.test(d.photo) ? '<img alt="" loading="lazy" src="' + E(d.photo) + '">' : (window.av ? window.av(nom) : "")) + "</span>";
 }
 function withBadge(o) { if (me().adm) o.badge = "admin"; return o; }
+function fill(h, fs) { return h.replace(/class="sx-av[^"]*"/, 'style="display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#123B70;color:#fff;font-size:' + (fs || 22) + 'px"'); }
 function toast(t) { var e = document.createElement("div"); e.className = "sx-toast"; e.textContent = t; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 2600); }
 function err(e) { return L && L.fr ? L.fr(e) : "Une erreur est survenue. Réessaie."; }
 function lskey(k) { return "l1icm_" + k + "_" + (L.admin ? "admin" : L.prof.num); }
@@ -137,7 +138,7 @@ function bar() {
     $("sx-sx").onclick = toggleSearch;
     $("th").onclick = null; $("th").onclick = toggleTheme;
   }
-  var a = $("acc"), m = me(); a.innerHTML = avatar(m.nom, m.num).replace('class="sx-av"', 'style="display:block;width:100%;height:100%"'); a.onclick = menu; a.setAttribute("aria-label", "Mon profil et réglages");
+  var a = $("acc"), m = me(); a.innerHTML = fill(avatar(m.nom, m.num), 22); a.onclick = menu; a.setAttribute("aria-label", "Mon profil et réglages");
   var tabC = document.querySelector('#tabs [data-h="cls"]'); if (tabC && tabC.lastChild) tabC.lastChild.textContent = "Communauté";
   var tabP = document.querySelector('#tabs [data-h="compte"]'); if (tabP && tabP.lastChild) tabP.lastChild.textContent = "Profil";
 }
@@ -417,7 +418,7 @@ function viewed() { try { return JSON.parse(localStorage.getItem(lskey("sv")) ||
 function drawStories() {
   var z = $("sx-sto"); if (!z) return; var m = me(), v = viewed(), G = groups();
   z.innerHTML = '<button class="sx-st" id="sx-add" aria-label="Ajouter une story"><div class="sx-ring add">+</div><small>Ma story</small></button>' +
-    G.map(function (g, i) { var seen = g.items.every(function (x) { return v[x.id]; }); return '<button class="sx-st" data-g="' + i + '" aria-label="Story de ' + E(g.nom) + '"><div class="sx-ring' + (seen ? " seen" : "") + '"><div>' + avatar(g.nom, g.num).replace('class="sx-av"', 'style="display:block;width:100%;height:100%"') + "</div></div><small>" + (!g.virt && g.num === m.num ? "Toi" : E(g.nom.split(/\s+/).filter(function (w) { return w !== w.toUpperCase(); })[0] || g.nom.split(" ")[0])) + "</small></button>"; }).join("");
+    G.map(function (g, i) { var seen = g.items.every(function (x) { return v[x.id]; }); return '<button class="sx-st" data-g="' + i + '" aria-label="Story de ' + E(g.nom) + '"><div class="sx-ring' + (seen ? " seen" : "") + '"><div>' + fill(avatar(g.nom, g.num), 30) + "</div></div><small>" + (!g.virt && g.num === m.num ? "Toi" : E(g.nom.split(/\s+/).filter(function (w) { return w !== w.toUpperCase(); })[0] || g.nom.split(" ")[0])) + "</small></button>"; }).join("");
   $("sx-add").onclick = storyForm;
   z.querySelectorAll("[data-g]").forEach(function (b) { b.onclick = function () { playStory(G, +b.dataset.g, 0); }; });
 }
