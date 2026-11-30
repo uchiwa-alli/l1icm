@@ -156,6 +156,28 @@ return {
         Qz("Quel connecteur relie le Mac à un réseau câblé ?", "Le connecteur RJ 45 sert à câbler au réseau.", "Le RJ 45", "L’USB", "Le FireWire", "Le mini jack"),
         Qz("Comment réparer une application qui plante (roue qui tourne) ?", "Menu pomme, puis « Forcer à quitter ».", "Menu pomme > Forcer à quitter", "Débrancher le Mac", "Vider la corbeille", "Appuyer sur F12")
       ] }
+    ] },
+
+    /* ------------------------------------------------------------ FA */
+    { id: "fa", nom: "FA · Français des affaires", prof: "Dr Fara", emoji: "🎤", chapitres: [
+
+      { id: "fa1", titre: "Chapitre 1 · Technique du discours oral", fichier: "cours/FA-technique-discours-oral.pdf", qs: [
+        Qz("Que signifie la méthode PTTOME ?", "Les six questions pour structurer le discours : Public, Thème, Temps, Objectif, Message, Émotion.", "Public, Thème, Temps, Objectif, Message, Émotion", "Plan, Titre, Texte, Objet, Méthode, Exemple", "Préparation, Trac, Technique, Oral, Mémoire, Expression", "Public, Texte, Temps, Opinion, Mot, Écoute"),
+        Qz("Dans PTTOME, que représente le « E » ?", "E pour Émotion : la réaction ou les sentiments que l’on veut éveiller chez l’auditoire.", "L’émotion que l’on veut susciter", "L’exemple à citer", "L’expression du visage", "L’échéance du discours"),
+        Qz("Quels sont les trois types de discours vus en cours ?", "Le cours distingue le discours informatif, persuasif et divertissant.", "Informatif, persuasif, divertissant", "Écrit, oral, visuel", "Court, moyen, long", "Formel, familier, soutenu"),
+        Qz("Lequel est un exemple de discours persuasif ?", "Le discours persuasif cherche à influencer : plaidoyer, discours électoral, pitch.", "Un discours électoral", "Un compte rendu", "Un cours magistral", "Un toast de mariage"),
+        Qz("Que signifie structurer son discours avec la pyramide inversée ?", "On commence par l’essentiel (le message clé), puis on entre dans les détails et les compléments.", "Commencer par l’essentiel, puis entrer dans les détails", "Commencer par les exemples et finir par le message", "Lire toutes ses notes à voix haute", "Garder le message clé pour la fin"),
+        Qz("Lequel ne fait PAS partie de la règle des 7 C ?", "Les 7 C : clarté, concision, concrétude, correction, cohérence, complétude, courtoisie.", "La créativité", "La clarté", "La concision", "La courtoisie"),
+        Qz("Qu’est-ce qui distingue l’appréhension de l’angoisse ?", "La différence entre les deux est une question d’intensité du malaise.", "L’intensité du malaise", "La durée du discours", "Le nombre de personnes", "Le lieu de l’intervention"),
+        Qz("Quelles qualités rendent une personne crédible ?", "Une personne crédible inspire confiance grâce à son honnêteté, sa compétence et sa fiabilité.", "L’honnêteté, la compétence et la fiabilité", "La rapidité, l’humour et la force", "Le diplôme, l’âge et la voix", "Les notes, le diaporama et le micro"),
+        Qz("Toutes les 5 à 10 minutes, que conseille le cours pour garder l’attention ?", "Relancer l’attention avec une question, un exemple ou un changement de rythme.", "Relancer l’attention (question, exemple, changement de rythme)", "Baisser la voix", "Relire ses notes", "Terminer le discours plus vite"),
+        Qz("Que faut-il éviter avec le regard ?", "À éviter : se concentrer sur une seule personne ou fixer un endroit précis (plafond, notes, écran).", "Se concentrer sur une seule personne ou fixer un endroit précis", "Balayer l’ensemble de l’auditoire", "Observer les réactions du public", "Faire des pauses"),
+        Qz("Quel est l’exercice express de respiration avant de parler ?", "Inspirer 4 secondes par le ventre, expirer lentement 6 secondes, répéter 5 fois.", "Inspirer 4 s par le ventre, expirer 6 s, répéter 5 fois", "Inspirer 1 s, expirer 1 s, répéter 20 fois", "Retenir son souffle 30 secondes", "Respirer vite par le haut du thorax"),
+        Qz("Plus le public est nombreux, comment doit être le débit ?", "Règle d’or : plus le public est nombreux, plus le débit doit être lent et l’articulation claire.", "Plus lent, avec une articulation claire", "Plus rapide", "Identique, sans pause", "Variable, sans silence"),
+        Qz("Qui sont les « alliés » dans le public ?", "Les alliés sont les personnes réceptives et bienveillantes : elles sourient, hochent la tête, prennent des notes.", "Les personnes réceptives et bienveillantes", "Les personnes qui critiquent", "Les organisateurs de l’événement", "Les personnes qui regardent leur téléphone"),
+        Qz("Que doit-on écrire sur ses notes ?", "Éviter de tout rédiger : on inscrit seulement les éléments clés, les mots essentiels et les grandes lignes.", "Seulement des mots-clés et les grandes lignes", "Tout le discours rédigé", "Uniquement la conclusion", "Les réactions du public"),
+        Qz("Que conseille le cours pour faire baisser la tension liée au stress ?", "L’admettre ouvertement, discrètement ou avec humour : l’humour crée un lien avec l’auditoire.", "L’admettre ouvertement, discrètement ou avec humour", "Cacher son stress à tout prix", "S’excuser longuement", "Parler plus vite")
+      ] }
     ] }
   ]
 };

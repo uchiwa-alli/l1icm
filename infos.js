@@ -30,6 +30,7 @@ var INFOS = {
         Mets le fichier PDF dans le dossier "cours" puis ajoute une ligne ici.
         fichier : chemin du PDF, par exemple "cours/SE-MacOS.pdf" */
   lecons: [
+    { matiere: "Français des affaires", prof: "Dr Fara", titre: "Chapitre 1 · Technique du discours oral", fichier: "cours/FA-technique-discours-oral.pdf" },
     { matiere: "MAC OS", prof: "Mme Sylvie", titre: "Introduction aux systèmes d’exploitation et à MacOS", fichier: "cours/SE-MacOS.pdf" },
     { matiere: "IM", prof: "Mme Sylvie", titre: "Chapitre 1 · Introduction", fichier: "cours/IM-chapitre-1-introduction.pdf" },
     { matiere: "IM", prof: "Mme Sylvie", titre: "Chapitre 2 · Création d’un objet multimédia", fichier: "cours/IM-chapitre-2-creation-objet.pdf" },

@@ -111,7 +111,7 @@ function startAll() {
     badge();
   });
 }
-function stopAll() { subs.forEach(function (u) { try { u(); } catch (e) {} }); subs = []; S.posts = []; S.stories = []; S.notifs = []; S.bcast = []; S.appel = ""; started = false; var r = $("sx-root"); if (r) r.remove(); }
+function stopAll() { STACK.slice().forEach(function (c) { try { c(); } catch (e) {} }); STACK.length = 0; subs.forEach(function (u) { try { u(); } catch (e) {} }); subs = []; S.posts = []; S.stories = []; S.notifs = []; S.bcast = []; S.appel = ""; started = false; var r = $("sx-root"); if (r) r.remove(); }
 
 /* ---- Interface de l'accueil ---- */
 function mount() {
@@ -188,8 +188,8 @@ function toggleTheme() {
 function unreadList() {
   var out = [], showRx = pref("n_react"), showCm = pref("n_com"), showBc = pref("n_bc");
   (S.notifs.concat(S.n0 || [])).forEach(function (n) {
-    if (n.kind === "react" && !showRx) return; if (n.kind === "comment" && !showCm) return;
-    out.push({ ico: n.kind === "react" ? (n.texte || "👍") : "💬", t: n.nom + (n.kind === "react" ? " a réagi à ta publication" : " a commenté ta publication"), at: n.creeLe, neu: !n.lu });
+    if ((n.kind === "react" || n.kind === "creact") && !showRx) return; if ((n.kind === "comment" || n.kind === "reply") && !showCm) return;
+    out.push({ ico: (n.kind === "react" || n.kind === "creact") ? (n.texte || "👍") : "💬", t: n.nom + ({ react: " a réagi à ta publication", comment: " a commenté ta publication", reply: " a répondu à ton commentaire", creact: " a réagi à ton commentaire" }[n.kind] || " a interagi"), at: n.creeLe, neu: !n.lu });
   });
   if (showBc) S.bcast.forEach(function (b) { out.push({ ico: b.ico, t: b.t, at: b.at, neu: ms(b.at) > S.seen }); });
   return out.sort(function (a, b) { return ms(b.at) - ms(a.at); });
@@ -281,7 +281,7 @@ function courseCards() {
   CC = items.map(function (x) { var o = x.o.map(function (t, i) { return { t: t, i: i }; }); shuf(o, r); return { type: "quiz", tag: x.m, q: x.q, opts: o.map(function (y) { return y.t; }), rep: o.map(function (y) { return y.i; }).indexOf(x.a), expl: x.e }; });
   return CC;
 }
-function find(id) { return S.posts.concat(bots()).filter(function (x) { return x.id === id; })[0]; }
+function find(id) { return (S.extra && S.extra[id]) || S.posts.concat(bots()).filter(function (x) { return x.id === id; })[0]; }
 function PG() { return window.L1_PAGES || []; }
 function CD() { return (window.L1_CARDS || []).filter(function (c) { return c.type !== "quiz"; }).concat(courseCards()); }
 function fol() { try { return JSON.parse(localStorage.getItem(lskey("fol")) || "[]"); } catch (e) { return []; } }
@@ -347,8 +347,8 @@ function postHTML(p) {
   var tag = wk + (p.type === "annonce" ? '<span class="sx-tag a">📌 Annonce</span>' : p.type === "question" ? '<span class="sx-tag q">❓ Question</span>' : "");
   var rl = PG().some(function (x) { return x.nom === p.nom; }) ? "Page" : role(p.num), yt = ytId(p.texte || "");
   return '<article class="sx-post' + (p.type === "annonce" ? " ann" : "") + '" data-id="' + E(p.id) + '"><div class="sx-ph">' +
-    '<button data-a="prof" data-n="' + E(p.nom) + '" aria-label="Voir le profil de ' + E(p.nom) + '" style="border:0;padding:0;background:none">' + avatar(p.nom, p.num) + "</button>" +
-    '<div class="sx-who"><b>' + E(p.appel || p.nom) + bdg(p.num, p.nom, p.badge) + (p.epingle ? ' <span class="sx-tag p">📍 Épinglé</span>' : "") + tag + "</b><small>" + fmt(p.creeLe) + "</small></div>" +
+    '<button data-a="prof" data-n="' + E(p.nom) + '" data-u="' + p.num + '" data-ap="' + E(p.appel || "") + '" aria-label="Voir le profil de ' + E(p.nom) + '" style="border:0;padding:0;background:none">' + avatar(p.nom, p.num) + "</button>" +
+    '<div class="sx-who"><b><span class="sx-nm" data-a="prof" data-n="' + E(p.nom) + '" data-u="' + p.num + '" data-ap="' + E(p.appel || "") + '" role="link" tabindex="0">' + E(p.appel || p.nom) + "</span>" + bdg(p.num, p.nom, p.badge) + (p.epingle ? ' <span class="sx-tag p">📍 Épinglé</span>' : "") + tag + "</b><small>" + fmt(p.creeLe) + "</small></div>" +
     ((mine || L.admin) ? '<button class="sx-more" data-a="more" aria-label="Options">⋯</button>' : "") + "</div>" +
     (p.texte ? '<div class="sx-t">' + rich(p.texte) + "</div>" + (p.type === "annonce" && p.texte.length > 110 ? '<button class="sx-voir" data-a="voir">Voir plus ▾</button>' : "") : "") +
     (yt ? '<a class="sx-yt" href="https://youtu.be/' + yt + '" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="Vidéo YouTube" src="https://img.youtube.com/vi/' + yt + '/hqdefault.jpg"><span>▶</span></a>' : "") +
@@ -357,23 +357,30 @@ function postHTML(p) {
     '<div class="sx-act"><button data-a="like" class="' + (my ? "on" : "") + '" aria-label="Réagir">' + (my && RX[my] ? RX[my][0] + " " + RX[my][1] : "👍 J’aime") + '</button><button data-a="pick" aria-label="Choisir une réaction" style="flex:0 0 38px;padding:0">▴</button><button data-a="com">💬 Commenter</button><button data-a="share">↗ Partager</button></div></article>';
 }
 function react(id, type) {
-  var p = S.posts.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+  var p = find(id); if (!p || p.virtual) return;
   var k = String(me().num), cur = (p.rx || {})[k], up = {};
   if (cur === type) up["rx." + k] = F().delete(); else up["rx." + k] = type;
   L.db.doc("posts/" + id).update(up).then(function () { if (cur !== type) notify(p.num, "react", p, RX[type][0]); }).catch(function (e) { toast(err(e)); });
 }
 document.addEventListener("click", function (e) {
-  var pk = document.querySelector(".sx-pick"); if (pk && !e.target.closest(".sx-pick") && !e.target.closest('[data-a="pick"]')) pk.remove();
-  var b = e.target.closest("#sx-feed [data-a]"); if (!b) return;
+  var pk = document.querySelector(".sx-pick"); if (pk && !e.target.closest(".sx-pick") && !e.target.closest('[data-a="pick"],[data-pv="cpick"]')) pk.remove();
+  var b = e.target.closest(".sx-post [data-a]");
+  if (!b) {
+    var c = e.target.closest(".sx-post");
+    if (c && !c.closest(".sx-pv") && !e.target.closest("a,button,input,.sx-pick,.sx-card")) openPost(c.dataset.id);
+    return;
+  }
   var card = b.closest(".sx-post"), id = card.dataset.id, a = b.dataset.a, p = find(id);
   if (a === "like") { var mine = p && (p.rx || {})[String(me().num)]; react(id, mine || "like"); }
   else if (a === "pick") { if (pk) { pk.remove(); return; } var d = document.createElement("div"); d.className = "sx-pick"; d.innerHTML = Object.keys(RX).map(function (k) { return '<button data-k="' + k + '" aria-label="' + RX[k][1] + '">' + RX[k][0] + "</button>"; }).join(""); card.querySelector(".sx-act").appendChild(d); d.onclick = function (ev) { var x = ev.target.closest("[data-k]"); if (x) { d.remove(); react(id, x.dataset.k); } }; }
-  else if (a === "com") { var c = card.querySelector(".sx-com"); if (c) c.remove(); else openCom(id); }
+  else if (a === "com") { if (card.closest(".sx-pv")) { var inp = $("sx-pvi"); if (inp) inp.focus(); } else openPost(id, true); }
   else if (a === "voir") { var tx = card.querySelector(".sx-t"); tx.classList.toggle("open"); b.textContent = tx.classList.contains("open") ? "Voir moins ▴" : "Voir plus ▾"; }
   else if (a === "share") share(p);
   else if (a === "more") postMenu(p);
-  else if (a === "prof" && window.openProfil && p.num !== 0) window.openProfil(b.dataset.n);
+  else if (a === "prof") openProfile(b.dataset.n, +b.dataset.u, b.dataset.ap);
 });
+document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.classList && e.target.classList.contains("sx-nm")) e.target.click(); });
+
 function share(p) {
   var txt = (p.nom + " sur L1 ICM : " + (p.texte || "").slice(0, 140)).trim(), url = location.origin + location.pathname;
   if (navigator.share) navigator.share({ title: "L1 ICM", text: txt, url: url }).catch(function () {});
@@ -482,6 +489,111 @@ function playStory(G, gi, si) {
     if (a === "x") end(); else if (a === "next") next(); else if (a === "prev") prev();
     else if (a === "del" && confirm("Supprimer cette story ?")) { clearTimeout(timer); L.db.doc("stories/" + it.id).delete().then(function () { ov.remove(); toast("Story supprimée"); }).catch(function (er) { toast(err(er)); }); } };
   document.body.appendChild(ov); timer = setTimeout(next, 5000);
+}
+
+
+/* ============================================================
+   Écrans plein page : publication (type Facebook/Twitter), profil, page
+   ============================================================ */
+var STACK = [];
+S.extra = {};
+window.addEventListener("popstate", function () { var c = STACK.pop(); if (c) c(); });
+function screen(cls, html, onClose) {
+  var ov = document.createElement("div"); ov.className = cls; ov.innerHTML = html; document.body.appendChild(ov); document.body.classList.add("sx-lock");
+  var closed = false;
+  function done() { if (closed) return; closed = true; ov.remove(); if (onClose) onClose(); if (!STACK.length) document.body.classList.remove("sx-lock"); }
+  try { history.pushState({ sx: 1 }, ""); STACK.push(done); } catch (e) { STACK.push(done); }
+  return { el: ov, close: function () { if (STACK.length && STACK[STACK.length - 1] === done) { try { history.back(); } catch (e) { STACK.pop(); done(); } } else done(); } };
+}
+function rxIco(rx) { var t = {}; Object.keys(rx || {}).forEach(function (k) { t[rx[k]] = (t[rx[k]] || 0) + 1; }); return Object.keys(t).sort(function (a, b) { return t[b] - t[a]; }).slice(0, 3).map(function (k) { return RX[k] ? RX[k][0] : ""; }).join(""); }
+
+function openPost(id, focus) {
+  var p0 = find(id); if (!p0 && !L) return;
+  var virt = p0 && p0.virtual, coms = [], rep = null, unsubs = [];
+  var sc = screen("sx-pv", '<div class="sx-pvh"><button data-pv="x" aria-label="Retour">←</button><b>Publication</b></div><div class="sx-pvb"><div id="sx-pvp"></div><div id="sx-pvc"></div></div><div class="sx-pvf" id="sx-pvf"></div>', function () { unsubs.forEach(function (u) { try { u(); } catch (e) {} }); delete S.extra[id]; });
+  var ov = sc.el;
+  function cur() { return S.extra[id] || find(id); }
+  function drawPost() { var q = cur(); if (!q) return; $("sx-pvp").innerHTML = postHTML(q) + (q.pdf && /^[\w\-\/.%]+$/.test(q.pdf) ? "" : ""); }
+  function drawFoot() {
+    var f = $("sx-pvf"); if (!f) return; if (virt) { f.hidden = true; return; }
+    var old = $("sx-pvi") ? $("sx-pvi").value : "";
+    f.innerHTML = (rep ? '<div class="sx-rep">Réponse à <b>' + E(rep.nom) + '</b><button data-pv="norep" aria-label="Annuler">✕</button></div>' : "") +
+      '<div class="sx-cf"><input id="sx-pvi" maxlength="300" placeholder="' + (rep ? "Écrire une réponse…" : "Écrire un commentaire…") + '" aria-label="Commentaire"><button data-pv="send">Envoyer</button></div>';
+    $("sx-pvi").value = old; $("sx-pvi").onkeydown = function (e) { if (e.key === "Enter") send(); };
+  }
+  function comHTML(c, isRep) {
+    var m = me(), post = cur() || {}, rx = c.rx, has = rx && typeof rx === "object", keys = has ? Object.keys(rx) : [], my = has ? rx[String(m.num)] : null;
+    var can = L.admin || c.num === m.num || post.num === m.num;
+    return '<div class="sx-c' + (isRep ? " rep" : "") + '" data-c="' + E(c.id) + '"><button class="sxb" data-pv="prof" data-n="' + E(c.nom) + '" data-u="' + c.num + '" data-ap="' + E(c.appel || "") + '" aria-label="Profil de ' + E(c.nom) + '">' + avatar(c.nom, c.num) + '</button><div class="sx-cw"><div class="sx-cb"><b><span class="sx-nm" data-pv="prof" data-n="' + E(c.nom) + '" data-u="' + c.num + '" data-ap="' + E(c.appel || "") + '">' + E(c.appel || c.nom) + "</span>" + bdg(c.num, c.nom, c.badge) + "</b>" + E(c.texte) + (keys.length ? '<span class="sx-crx">' + rxIco(rx) + " " + keys.length + "</span>" : "") + "</div>" +
+      '<div class="sx-ca"><small>' + L.ago(c.creeLe) + "</small>" + (has ? '<button data-pv="clike" class="' + (my ? "on" : "") + '">' + (my && RX[my] ? RX[my][1] : "J’aime") + '</button><button data-pv="cpick" aria-label="Choisir une réaction">▾</button>' : "") + '<button data-pv="reply">Répondre</button>' + (can ? '<button data-pv="cdel">Supprimer</button>' : "") + "</div></div></div>";
+  }
+  function drawComs() {
+    var z = $("sx-pvc"); if (!z) return; if (virt) { z.innerHTML = ""; return; }
+    var ids = {}; coms.forEach(function (c) { ids[c.id] = 1; });
+    var tops = coms.filter(function (c) { return !c.parent || !ids[c.parent]; }), kids = {};
+    coms.filter(function (c) { return c.parent && ids[c.parent]; }).forEach(function (c) { (kids[c.parent] = kids[c.parent] || []).push(c); });
+    z.innerHTML = '<div class="sx-ch">' + (coms.length ? coms.length + " commentaire" + (coms.length > 1 ? "s" : "") : "Commentaires") + "</div>" +
+      (tops.length ? tops.map(function (c) { return comHTML(c, false) + (kids[c.id] || []).map(function (k) { return comHTML(k, true); }).join(""); }).join("") : '<div class="sx-empty" style="padding:18px"><i>💬</i>Aucun commentaire. Lance la discussion !</div>');
+  }
+  function send() {
+    var inp = $("sx-pvi"), t = inp.value.trim(); if (!t) return; var m = me(), post = cur() || {}, btn = ov.querySelector('[data-pv="send"]'); btn.disabled = true;
+    var doc = { num: m.num, nom: m.nom.slice(0, 120), texte: t, rx: {}, creeLe: F().serverTimestamp() };
+    if (rep) doc.parent = rep.top;
+    L.db.collection("posts/" + id + "/commentaires").add(withBadge(doc)).then(function () {
+      if (rep) { notify(rep.num, "reply", post, t.slice(0, 60)); if (post.num !== rep.num) notify(post.num, "comment", post, t.slice(0, 60)); } else notify(post.num, "comment", post, t.slice(0, 60));
+      inp.value = ""; rep = null; drawFoot(); btn.disabled = false;
+    }).catch(function (e) { btn.disabled = false; toast(err(e)); });
+  }
+  function cReact(cid, type) {
+    var c = coms.filter(function (x) { return x.id === cid; })[0]; if (!c || !c.rx) return;
+    var k = String(me().num), curr = c.rx[k], up = {};
+    up["rx." + k] = curr === type ? F().delete() : type;
+    L.db.doc("posts/" + id + "/commentaires/" + cid).update(up).then(function () { if (curr !== type) notify(c.num, "creact", cur() || { id: id }, RX[type][0]); }).catch(function (e) { toast(err(e)); });
+  }
+  ov.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-pv]"); if (!b) return; var a = b.dataset.pv, row = b.closest(".sx-c"), cid = row && row.dataset.c;
+    if (a === "x") sc.close();
+    else if (a === "prof") openProfile(b.dataset.n, +b.dataset.u, b.dataset.ap);
+    else if (a === "send") send();
+    else if (a === "norep") { rep = null; drawFoot(); }
+    else if (a === "reply") { var c = coms.filter(function (x) { return x.id === cid; })[0]; if (!c) return; rep = { top: c.parent || c.id, nom: c.appel || c.nom, num: c.num }; drawFoot(); $("sx-pvi").focus(); }
+    else if (a === "clike") { var cc = coms.filter(function (x) { return x.id === cid; })[0]; cReact(cid, (cc && cc.rx && cc.rx[String(me().num)]) || "like"); }
+    else if (a === "cpick") { var old = ov.querySelector(".sx-pick"); if (old) { old.remove(); return; } var d = document.createElement("div"); d.className = "sx-pick"; d.style.cssText = "position:absolute;margin-top:-52px"; d.innerHTML = Object.keys(RX).map(function (k) { return '<button data-k="' + k + '">' + RX[k][0] + "</button>"; }).join(""); b.parentNode.style.position = "relative"; b.parentNode.appendChild(d); d.onclick = function (ev) { var x = ev.target.closest("[data-k]"); if (x) { d.remove(); cReact(cid, x.dataset.k); } }; }
+    else if (a === "cdel") { if (confirm("Supprimer ce commentaire ?")) L.db.doc("posts/" + id + "/commentaires/" + cid).delete().catch(function (er) { toast(err(er)); }); }
+  });
+  if (!virt) {
+    unsubs.push(L.db.doc("posts/" + id).onSnapshot(function (d) { if (!d.exists) { toast("Cette publication n’existe plus"); sc.close(); return; } var o = d.data(); o.id = id; S.extra[id] = o; drawPost(); drawComs(); }, function () {}));
+    unsubs.push(L.db.collection("posts/" + id + "/commentaires").orderBy("creeLe").onSnapshot(function (q) { coms = q.docs.map(function (d) { var o = d.data(); o.id = d.id; return o; }); drawComs(); }, function () {}));
+  }
+  drawPost(); drawComs(); drawFoot();
+  if (focus && !virt) setTimeout(function () { var i = $("sx-pvi"); if (i) i.focus(); }, 250);
+}
+
+var REL = { couple: "💑 En couple", celib: "🙋 Célibataire", complique: "🤷 C’est compliqué" };
+function openProfile(nom, num, appel) {
+  if (!nom || (num === 0 && nom === "Administration")) return;
+  if (PG().some(function (x) { return x.nom === nom; })) { pageSheet(nom); return; }
+  var d = L.pub[nom] || {}, m = me(), mine = num === m.num && !L.admin, shownName = mine ? (m.appel || nom) : (appel || nom);
+  var fb = typeof d.facebook === "string" && /^https:\/\//.test(d.facebook) ? d.facebook : "";
+  var sc = screen("sx-pf", '<div class="sx-pvh"><button data-pf="x" aria-label="Retour">←</button><b>Profil</b></div><div class="sx-pvb"><div class="sx-cover"></div><div class="sx-pfh"><div class="sx-pfa">' + fill(avatar(nom, num), 44) + "</div><h2>" + E(shownName) + bdg(num, nom, "") + '</h2>' +
+    (shownName !== nom ? "<small>" + E(nom) + "</small>" : "") + '<div class="sx-pfm">' + (num >= 900 ? "Enseignant(e)" : "Étudiant(e) · L1 ICM · n° " + num) + (d.relation && REL[d.relation] ? " · " + REL[d.relation] : "") + "</div>" +
+    (d.bio ? '<p class="sx-pfb">' + E(d.bio) + "</p>" : '<p class="sx-pfb vide">' + (mine ? "Tu n’as pas encore écrit de bio." : "Pas encore de bio.") + "</p>") +
+    '<div class="sx-pfx">' + (fb ? '<a class="sx-pdf" href="' + E(fb) + '" target="_blank" rel="noopener noreferrer">Voir sur Facebook</a>' : "") + (mine ? '<button class="sx-pdf" data-pf="edit" style="border:0">✏️ Modifier mon profil</button>' : "") + '</div></div><div class="sx-ch" style="padding:0 4px">Publications</div><div id="sx-pfl"><div class="sx-skel"></div></div></div>');
+  var ov = sc.el;
+  ov.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-pf]"); if (b) { if (b.dataset.pf === "x") sc.close(); else if (b.dataset.pf === "edit") { sc.close(); setTimeout(function () { location.hash = "compte"; }, 80); } return; }
+    var it = e.target.closest("[data-op]"); if (it) openPost(it.dataset.op);
+  });
+  if (num === 0 && !L.admin) { $("sx-pfl").innerHTML = ""; return; }
+  L.db.collection("posts").where("num", "==", num).limit(20).get().then(function (q) {
+    var a = q.docs.map(function (x) { var o = x.data(); o.id = x.id; return o; }).sort(function (x, y) { return tm(y) - tm(x); });
+    $("sx-pfl").innerHTML = a.length ? a.map(function (p) { return '<div class="sx-pfp" data-op="' + E(p.id) + '" role="button" tabindex="0"><small>' + fmt(p.creeLe) + "</small>" + (p.texte ? "<p>" + E(p.texte) + "</p>" : "") + (p.image && JPEG.test(p.image) ? '<img alt="" loading="lazy" src="' + E(p.image) + '">' : "") + "<span>" + (Object.keys(p.rx || {}).length ? rxIco(p.rx) + " " + Object.keys(p.rx).length + " · " : "") + "Voir la publication ›</span></div>"; }).join("") : '<div class="sx-empty"><i>📝</i>' + (mine ? "Tu n’as encore rien publié." : "Aucune publication pour l’instant.") + "</div>";
+  }).catch(function (e) { $("sx-pfl").innerHTML = '<p class="sx-msg ko">' + E(err(e)) + "</p>"; });
+}
+function pageSheet(nom) {
+  var f = fol(), on = f.indexOf(nom) > -1, pg = PG().filter(function (x) { return x.nom === nom; })[0] || {};
+  var s = sheet('<h3>' + E(nom) + ' <button data-x aria-label="Fermer">✕</button></h3><p style="margin:0 0 6px"><span class="sx-tag p">Page officielle</span></p><p class="sx-msg" style="color:var(--ink);font-size:15px">' + E(pg.desc || "Contenus éducatifs publiés régulièrement pour la classe.") + '</p><div class="sx-row"><button class="qgo" id="sx-pgf">' + (on ? "Ne plus suivre ✓" : "Suivre cette page ＋") + "</button></div>");
+  $("sx-pgf").onclick = function () { var ff = fol(), i = ff.indexOf(nom); i > -1 ? ff.splice(i, 1) : ff.push(nom); try { localStorage.setItem(lskey("fol"), JSON.stringify(ff)); } catch (x) {} s.close(); toast(i > -1 ? "Page retirée" : "Tu suis " + nom + " ✅"); drawFeed(); };
 }
 
 /* ---- Démarrage : à chaque rendu de comptes.js ---- */
