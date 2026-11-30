@@ -259,6 +259,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </style>
 <link rel="stylesheet" href="ui.css?v=4">
 <meta name="theme-color" content="#1877F2">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="L1 ICM">
+<script>if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 <script>try{var t=localStorage.getItem("l1icm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style id="planning2">
 /* ===== Planning v2 : agenda par jour, lisible sur téléphone ===== */
