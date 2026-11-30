@@ -19,8 +19,10 @@ function F() { return firebase.firestore.FieldValue; }
 function me() {
   var has = L.prof && L.prof.num != null;
   if (L.admin) return has ? { num: +L.prof.num, nom: L.prof.nom, adm: true } : { num: 0, nom: "Administration", adm: true };
-  return { num: +L.prof.num, nom: L.prof.nom };
+  var n = +L.prof.num;
+  return { num: n, nom: L.prof.nom, appel: S.appel || "", adm: ADMIN_NUMS.indexOf(n) > -1 };
 }
+var ADMIN_NUMS = [194]; /* compte élève de l’admin (RALAIARISOA Jems Alli Figaël) : même numéro que estChef() dans firestore.rules */
 var DELEG = [55, 290]; /* mêmes numéros que dans firestore.rules (estDelegue) */
 function role(num) { return num === 0 ? "Admin" : num >= 900 ? "Prof" : ""; }
 function tm(p) { return ms(p.creeLe) || Date.now(); }
@@ -34,7 +36,7 @@ function avatar(nom, num) {
   var d = L.pub[nom];
   return '<span class="sx-av">' + (d && d.photo && JPEG.test(d.photo) ? '<img alt="" loading="lazy" src="' + E(d.photo) + '">' : (window.av ? window.av(nom) : "")) + "</span>";
 }
-function withBadge(o) { if (me().adm) o.badge = "admin"; return o; }
+function withBadge(o) { var m = me(); if (m.adm) o.badge = "admin"; if (m.appel) o.appel = m.appel; return o; }
 function fill(h, fs) { return h.replace(/class="sx-av[^"]*"/, 'style="display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#123B70;color:#fff;font-size:' + (fs || 22) + 'px"'); }
 function toast(t) { var e = document.createElement("div"); e.className = "sx-toast"; e.textContent = t; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 2600); }
 function err(e) { return L && L.fr ? L.fr(e) : "Une erreur est survenue. Réessaie."; }
@@ -94,6 +96,9 @@ function startAll() {
   if (L.admin && m.num !== 0) listen(db.collection("notifs").where("pour", "==", 0).limit(20), function (s) {
     S.n0 = s.docs.map(function (d) { var o = d.data(); o.id = d.id; return o; }); badge();
   });
+  if (!L.admin && L.prof) db.doc("surnoms/" + L.prof.num).get().then(function (d) {
+    if (d.exists && d.data().appel) { S.appel = d.data().appel; greet(); drawFeed(); }
+  }).catch(function () {});
   /* annonces et nouveaux cours : consultés une fois (pas de notification push sans Cloud Functions) */
   S.seen = +(function () { try { return localStorage.getItem(lskey("seen")) || 0; } catch (e) { return 0; } })();
   Promise.all([
@@ -106,7 +111,7 @@ function startAll() {
     badge();
   });
 }
-function stopAll() { subs.forEach(function (u) { try { u(); } catch (e) {} }); subs = []; S.posts = []; S.stories = []; S.notifs = []; S.bcast = []; started = false; var r = $("sx-root"); if (r) r.remove(); }
+function stopAll() { subs.forEach(function (u) { try { u(); } catch (e) {} }); subs = []; S.posts = []; S.stories = []; S.notifs = []; S.bcast = []; S.appel = ""; started = false; var r = $("sx-root"); if (r) r.remove(); }
 
 /* ---- Interface de l'accueil ---- */
 function mount() {
@@ -117,10 +122,14 @@ function mount() {
     (home.querySelector("#qhero") || home.querySelector(".qa") || hero).insertAdjacentElement("afterend", root);
   }
   /* message personnalisé */
-  var gr = $("gr"), m = me();
-  if (gr) { var pr = m.num === 0 ? "" : (m.nom.split(/\s+/).filter(function (w) { return w !== w.toUpperCase(); })[0] || ""); gr.dataset.pr = pr; gr.textContent = (gr.textContent.split(",")[0] || "Bonjour") + (pr ? ", " + pr : ""); }
+  var m = me(); greet();
   $("sx-comp").innerHTML = avatar(m.nom, m.num) + '<button class="sx-fake" id="sx-new">Quoi de neuf dans la classe ?</button>';
   $("sx-new").onclick = composer;
+}
+function greet() {
+  var gr = $("gr"), m = me(); if (!gr) return;
+  var pr = m.num === 0 ? "" : (m.appel || m.nom.split(/\s+/).filter(function (w) { return w !== w.toUpperCase(); })[0] || "");
+  gr.textContent = (gr.textContent.split(",")[0] || "Bonjour") + (pr ? ", " + pr : "");
 }
 function bar() {
   var b = document.querySelector(".bar");
@@ -141,6 +150,28 @@ function bar() {
   var a = $("acc"), m = me(); a.innerHTML = fill(avatar(m.nom, m.num), 22); a.onclick = menu; a.setAttribute("aria-label", "Mon profil et réglages");
   var tabC = document.querySelector('#tabs [data-h="cls"]'); if (tabC && tabC.lastChild) tabC.lastChild.textContent = "Communauté";
   var tabP = document.querySelector('#tabs [data-h="compte"]'); if (tabP && tabP.lastChild) tabP.lastChild.textContent = "Profil";
+}
+function appelSheet() {
+  var m = me(), words = m.nom.split(/\s+/).filter(Boolean);
+  var order = words.filter(function (w) { return w !== w.toUpperCase(); }).concat(words.filter(function (w) { return w === w.toUpperCase(); }));
+  var sel = (S.appel || "").split(" ").filter(function (w) { return w && words.indexOf(w) > -1; });
+  var s = sheet('<h3>Comment t’appeler ? <button data-x aria-label="Fermer">✕</button></h3><p class="sx-msg" style="margin:0 0 6px">Touche tes prénoms dans l’ordre voulu. C’est ce que les autres verront sur tes publications et commentaires.</p><div class="sx-chips" id="sx-ap">' +
+    order.map(function (w) { return '<button data-w="' + E(w) + '">' + E(w) + "</button>"; }).join("") +
+    '</div><p style="font-weight:700;margin:6px 0" id="sx-apv"></p><div class="sx-row"><button class="sx-tool" id="sx-apr">Nom complet</button><button class="qgo" id="sx-aps">Enregistrer</button></div><p class="sx-msg" id="sx-m"></p>');
+  function say(t, k) { var e = $("sx-m"); e.className = "sx-msg" + (k ? " " + k : ""); e.textContent = t; }
+  function paint() {
+    s.el.querySelectorAll("#sx-ap button").forEach(function (b) { b.classList.toggle("on", sel.indexOf(b.dataset.w) > -1); });
+    $("sx-apv").textContent = "On t’appellera : " + (sel.length ? sel.join(" ") : m.nom);
+  }
+  s.el.querySelectorAll("#sx-ap button").forEach(function (b) { b.onclick = function () { var i = sel.indexOf(b.dataset.w); i > -1 ? sel.splice(i, 1) : sel.push(b.dataset.w); paint(); }; });
+  function done(v, msg) { S.appel = v; greet(); drawFeed(); s.close(); toast(msg); }
+  $("sx-apr").onclick = function () { L.db.doc("surnoms/" + m.num).delete().then(function () { done("", "Nom complet rétabli"); }).catch(function (e) { say(err(e), "ko"); }); };
+  $("sx-aps").onclick = function () {
+    if (!sel.length) { $("sx-apr").onclick(); return; }
+    var v = sel.join(" "), b = this; b.disabled = true;
+    L.db.doc("surnoms/" + m.num).set({ appel: v, maj: F().serverTimestamp() }).then(function () { done(v, "Enregistré ✅ On t’appellera " + v); }).catch(function (e) { b.disabled = false; say(err(e), "ko"); });
+  };
+  paint();
 }
 function toggleSearch() {
   var p = $("sx-sbar"), open = p.hidden;
@@ -180,7 +211,7 @@ function notifPanel() {
 }
 function notify(pour, kind, post, texte) {
   var m = me(); if (pour === m.num) return;
-  L.db.collection("notifs").add({ pour: pour, de: m.num, nom: m.nom.slice(0, 120), kind: kind, postId: post.id, texte: texte || "", lu: false, creeLe: F().serverTimestamp() }).catch(function () {});
+  L.db.collection("notifs").add({ pour: pour, de: m.num, nom: (m.appel || m.nom).slice(0, 120), kind: kind, postId: post.id, texte: texte || "", lu: false, creeLe: F().serverTimestamp() }).catch(function () {});
 }
 
 /* ---- Menu profil ---- */
@@ -190,6 +221,7 @@ function menu() {
   var s = sheet('<h3>Réglages <button data-x aria-label="Fermer">✕</button></h3><div class="sx-menu">' +
     '<button data-a="compte">👤 Mon profil et mon compte</button>' +
     (L.admin ? '<button data-a="admin">🛡️ Espace admin</button>' : "") +
+    (L.admin || !L.prof ? "" : '<button data-a="appel">✏️ Comment t’appeler ?</button>') +
     '<button data-a="tour">🎓 Revoir les nouveautés</button>' +
     '<button data-a="theme">🌙 Mode sombre ' + sw(dark) + "</button>" +
     '<button data-a="n_react">❤️ Alertes de réactions ' + sw(pref("n_react")) + "</button>" +
@@ -198,6 +230,7 @@ function menu() {
   s.el.querySelectorAll("[data-a]").forEach(function (b) {
     b.onclick = function () {
       var a = b.dataset.a;
+      if (a === "appel") { s.close(); appelSheet(); return; }
       if (a === "tour") { s.close(); if (window.L1_TOUR) window.L1_TOUR(); return; }
       if (a === "compte" || a === "admin") { s.close(); location.hash = a; return; }
       if (a === "theme") toggleTheme(); else setPref(a, !pref(a));
@@ -214,7 +247,7 @@ var tab = "pour", shown = 6, WEEK = "", QA = {}, io = null;
 var VER = '<svg class="sx-ver" viewBox="0 0 24 24" role="img" aria-label="Compte certifié"><path fill="#1877F2" d="M12 1l2.6 2 3.2-.3 1.2 3 3 1.2-.3 3.2 2 2.6-2 2.6.3 3.2-3 1.2-1.2 3-3.2-.3L12 23l-2.6-2-3.2.3-1.2-3-3-1.2.3-3.2L0 12l2-2.6-.3-3.2 3-1.2 1.2-3 3.2.3z"/><path d="M7.5 12.3l3 3 6-6.3" stroke="#fff" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function bdg(num, nom, badge) {
   if (PG().some(function (x) { return x.nom === nom; })) return ' <span class="sx-tag p">Page officielle</span>';
-  if (num === 0 || badge === "admin") return " " + VER + ' <span class="sx-tag a">Admin</span>';
+  if (num === 0 || badge === "admin" || ADMIN_NUMS.indexOf(num) > -1) return " " + VER + ' <span class="sx-tag a">Admin</span>';
   if (DELEG.indexOf(num) > -1) return ' <span class="sx-tag d">Délégué(e)</span>';
   if (num >= 900) return ' <span class="sx-tag p">Prof</span>';
   return "";
@@ -315,7 +348,7 @@ function postHTML(p) {
   var rl = PG().some(function (x) { return x.nom === p.nom; }) ? "Page" : role(p.num), yt = ytId(p.texte || "");
   return '<article class="sx-post' + (p.type === "annonce" ? " ann" : "") + '" data-id="' + E(p.id) + '"><div class="sx-ph">' +
     '<button data-a="prof" data-n="' + E(p.nom) + '" aria-label="Voir le profil de ' + E(p.nom) + '" style="border:0;padding:0;background:none">' + avatar(p.nom, p.num) + "</button>" +
-    '<div class="sx-who"><b>' + E(p.nom) + bdg(p.num, p.nom, p.badge) + (p.epingle ? ' <span class="sx-tag p">📍 Épinglé</span>' : "") + tag + "</b><small>" + fmt(p.creeLe) + "</small></div>" +
+    '<div class="sx-who"><b>' + E(p.appel || p.nom) + bdg(p.num, p.nom, p.badge) + (p.epingle ? ' <span class="sx-tag p">📍 Épinglé</span>' : "") + tag + "</b><small>" + fmt(p.creeLe) + "</small></div>" +
     ((mine || L.admin) ? '<button class="sx-more" data-a="more" aria-label="Options">⋯</button>' : "") + "</div>" +
     (p.texte ? '<div class="sx-t">' + rich(p.texte) + "</div>" + (p.type === "annonce" && p.texte.length > 110 ? '<button class="sx-voir" data-a="voir">Voir plus ▾</button>' : "") : "") +
     (yt ? '<a class="sx-yt" href="https://youtu.be/' + yt + '" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="Vidéo YouTube" src="https://img.youtube.com/vi/' + yt + '/hqdefault.jpg"><span>▶</span></a>' : "") +
@@ -366,7 +399,7 @@ function openCom(id, quiet) {
     var p = S.posts.filter(function (x) { return x.id === id; })[0] || {}, m = me();
     var h = q.docs.map(function (d) {
       var c = d.data(), can = L.admin || c.num === m.num || p.num === m.num;
-      return '<div class="sx-c">' + avatar(c.nom, c.num) + '<div class="sx-cb"><b>' + E(c.nom) + bdg(c.num, c.nom, c.badge) + '</b>' + E(c.texte) + '<small> · ' + L.ago(c.creeLe) + "</small>" + (can ? ' <button class="sx-x" data-d="' + d.id + '" aria-label="Supprimer">✕</button>' : "") + "</div></div>";
+      return '<div class="sx-c">' + avatar(c.nom, c.num) + '<div class="sx-cb"><b>' + E(c.appel || c.nom) + bdg(c.num, c.nom, c.badge) + '</b>' + E(c.texte) + '<small> · ' + L.ago(c.creeLe) + "</small>" + (can ? ' <button class="sx-x" data-d="' + d.id + '" aria-label="Supprimer">✕</button>' : "") + "</div></div>";
     }).join("") || '<p class="sx-msg" style="margin:0">Aucun commentaire. Lance la discussion !</p>';
     box.innerHTML = h + '<div class="sx-cf"><input maxlength="300" placeholder="Écrire un commentaire…" aria-label="Écrire un commentaire"><button>Envoyer</button></div>';
     var inp = box.querySelector("input"), bt = box.querySelector(".sx-cf button");
@@ -382,9 +415,9 @@ function openCom(id, quiet) {
 
 /* ---- Publier ---- */
 function composer() {
-  var m = me(), img = "", type = "post", can = L.canPost;
+  var m = me(), img = "", type = "post", can = L.canPost || m.adm;
   var s = sheet('<h3>Nouvelle publication <button data-x aria-label="Fermer">✕</button></h3>' +
-    '<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">' + avatar(m.nom, m.num) + "<b>" + E(m.nom) + "</b></div>" +
+    '<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">' + avatar(m.nom, m.num) + "<b>" + E(m.appel || m.nom) + "</b></div>" +
     '<textarea id="sx-t" maxlength="1000" placeholder="Quoi de neuf dans la classe ? (tu peux coller un lien YouTube)"></textarea>' +
     '<div class="sx-chips" id="sx-ty"><button data-t="post" class="on">💬 Publication</button><button data-t="question">❓ Question</button>' + (can ? '<button data-t="annonce">📌 Annonce</button>' : "") + "</div>" +
     '<div id="sx-pv"></div><div class="sx-row"><button class="sx-tool" id="sx-ph">🖼️ Photo</button><button class="qgo" id="sx-go">Publier</button></div><p class="sx-msg" id="sx-m"></p>');
@@ -418,7 +451,7 @@ function viewed() { try { return JSON.parse(localStorage.getItem(lskey("sv")) ||
 function drawStories() {
   var z = $("sx-sto"); if (!z) return; var m = me(), v = viewed(), G = groups();
   z.innerHTML = '<button class="sx-st" id="sx-add" aria-label="Ajouter une story"><div class="sx-ring add">+</div><small>Ma story</small></button>' +
-    G.map(function (g, i) { var seen = g.items.every(function (x) { return v[x.id]; }); return '<button class="sx-st" data-g="' + i + '" aria-label="Story de ' + E(g.nom) + '"><div class="sx-ring' + (seen ? " seen" : "") + '"><div>' + fill(avatar(g.nom, g.num), 30) + "</div></div><small>" + (!g.virt && g.num === m.num ? "Toi" : E(g.nom.split(/\s+/).filter(function (w) { return w !== w.toUpperCase(); })[0] || g.nom.split(" ")[0])) + "</small></button>"; }).join("");
+    G.map(function (g, i) { var seen = g.items.every(function (x) { return v[x.id]; }); return '<button class="sx-st" data-g="' + i + '" aria-label="Story de ' + E(g.nom) + '"><div class="sx-ring' + (seen ? " seen" : "") + '"><div>' + fill(avatar(g.nom, g.num), 30) + "</div></div><small>" + (!g.virt && g.num === m.num ? "Toi" : E(g.items[0].appel || g.nom.split(/\s+/).filter(function (w) { return w !== w.toUpperCase(); })[0] || g.nom.split(" ")[0])) + "</small></button>"; }).join("");
   $("sx-add").onclick = storyForm;
   z.querySelectorAll("[data-g]").forEach(function (b) { b.onclick = function () { playStory(G, +b.dataset.g, 0); }; });
 }
@@ -440,7 +473,7 @@ function playStory(G, gi, si) {
   var g = G[gi]; if (!g) return; var it = g.items[si], m = me(), timer, ov = document.createElement("div"); ov.className = "sx-sv";
   var v = viewed(); v[it.id] = 1; try { localStorage.setItem(lskey("sv"), JSON.stringify(v)); } catch (e) {}
   ov.innerHTML = '<div class="sx-bars">' + g.items.map(function (_, i) { return '<i class="' + (i < si ? "done" : i === si ? "run" : "") + '"><b></b></i>'; }).join("") + "</div>" +
-    '<div class="sx-svh">' + avatar(g.nom, g.num) + "<div><b>" + E(g.nom) + bdg(g.num, g.nom, g.items[0].badge) + "</b><small>" + L.ago(it.creeLe) + "</small></div>" + ((!it.virtual && (L.admin || g.num === m.num)) ? '<button data-a="del" aria-label="Supprimer la story" style="font-size:18px">🗑️</button>' : "") + '<button data-a="x" aria-label="Fermer" style="margin-left:0">✕</button></div>' +
+    '<div class="sx-svh">' + avatar(g.nom, g.num) + "<div><b>" + E(g.items[0].appel || g.nom) + bdg(g.num, g.nom, g.items[0].badge) + "</b><small>" + L.ago(it.creeLe) + "</small></div>" + ((!it.virtual && (L.admin || g.num === m.num)) ? '<button data-a="del" aria-label="Supprimer la story" style="font-size:18px">🗑️</button>' : "") + '<button data-a="x" aria-label="Fermer" style="margin-left:0">✕</button></div>' +
     '<div class="sx-svb" style="background:' + BGS[+it.bg || 0] + '">' + (it.image && JPEG.test(it.image) ? '<img alt="" src="' + E(it.image) + '">' : "") + (it.texte ? "<p" + (it.texte.length > 110 ? ' style="font-size:clamp(17px,4.8vw,23px)"' : "") + ">" + E(it.texte) + "</p>" : "") + '<button class="l" data-a="prev" aria-label="Précédent"></button><button class="r" data-a="next" aria-label="Suivant"></button></div>';
   function end() { clearTimeout(timer); ov.remove(); drawStories(); }
   function next() { clearTimeout(timer); ov.remove(); if (si + 1 < g.items.length) playStory(G, gi, si + 1); else if (gi + 1 < G.length) playStory(G, gi + 1, 0); else drawStories(); }
