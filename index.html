@@ -64,7 +64,7 @@ h2{font-size:34px;letter-spacing:-.03em;line-height:1.1;margin:8px 0 6px}
 .wk .td{background:color-mix(in srgb,var(--sky) 22%,transparent)}
 .wk .ev{margin:3px;border:0;border-radius:10px;padding:7px 8px;color:#fff;font-size:13px;font-weight:700;line-height:1.2;z-index:1}
 .wk .ev small{display:block;font-weight:400;font-size:11px;opacity:.92}
-.c0{background:#2b7be0}.c1{background:#8ac4f4;color:#161848!important}.c2{background:#4b3fd1}.c3{background:#0e8f9a}.c4{background:#7a3fb5}.c5{background:#1f4fa8}.c6{background:#d0498a}
+.c0{background:#2b7be0}.c1{background:#8ac4f4;color:#161848!important}.c2{background:#4b3fd1}.c3{background:#0e8f9a}.c4{background:#7a3fb5}.c5{background:#1f4fa8}.c6{background:#d0498a}.c7{background:#e0662b}
 .lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
 .lessons .card{display:flex;flex-direction:column;gap:14px;border-left:6px solid var(--sky)}
 .lessons span{color:var(--muted);font-size:14px;display:block}
@@ -260,6 +260,56 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <link rel="stylesheet" href="ui.css?v=4">
 <meta name="theme-color" content="#1877F2">
 <script>try{var t=localStorage.getItem("l1icm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style id="planning2">
+/* ===== Planning v2 : agenda par jour, lisible sur téléphone ===== */
+#v-edt .p2seg{display:flex;gap:4px;padding:4px;background:color-mix(in srgb,var(--blue) 10%,var(--surface));border:1px solid var(--line);border-radius:14px;margin:12px 0 10px}
+#v-edt .p2seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:14px;padding:10px 6px;border-radius:10px;cursor:pointer}
+#v-edt .p2seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 6px rgba(22,24,72,.16)}
+.dtabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
+.dtabs[hidden]{display:none}
+.dtabs button{position:relative;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:9px 0 8px;font:inherit;cursor:pointer;display:grid;gap:1px;justify-items:center}
+.dtabs button small{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.dtabs button b{font-size:19px;line-height:1.1}
+.dtabs .p2dots{display:flex;gap:3px;height:7px;margin-top:4px}
+.dtabs .p2dots em{display:block;width:7px;height:7px;border-radius:50%}
+.dtabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.dtabs button.on small{color:rgba(255,255,255,.85)}
+.dtabs button.on .p2dots em{box-shadow:0 0 0 1.5px rgba(255,255,255,.95)}
+.dtabs button.now::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.dtabs button.now.on::after{background:#fff}
+.p2ag .p2dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 2px 12px}
+.p2ag .p2dh b{font-size:19px;letter-spacing:-.01em}
+.p2ag .p2dh span{font-size:13px;color:var(--muted);font-weight:600}
+.p2slot{display:grid;grid-template-columns:50px 1fr;gap:10px;align-items:stretch}
+.p2slot+.p2slot{margin-top:10px}
+.p2slot .p2tm{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;text-align:right;padding:3px 0}
+.p2slot .p2tm b{font-size:14px;color:var(--ink)}
+.p2slot .p2tm span{font-size:12px;font-weight:600;color:var(--muted)}
+.p2cc{position:relative;overflow:hidden;border-radius:16px;padding:13px 14px 13px 19px;background:color-mix(in srgb,var(--c) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 32%,var(--line))}
+.p2cc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+.p2cc h4{margin:0;font-size:17px;line-height:1.2;color:var(--ink)}
+.p2cc .p2mt{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:7px;font-size:13.5px;color:var(--muted)}
+.p2cc.p2live{box-shadow:0 0 0 2px var(--c),0 8px 22px color-mix(in srgb,var(--c) 30%,transparent)}
+.p2cc.p2done{opacity:.5}
+.p2bdg{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--c);color:var(--bc,#fff);margin:0 6px 7px 0}
+.p2bdg.p2w{background:#f3b53f;color:#3a2a00}
+.p2bdg.p2g{background:var(--line);color:var(--muted)}
+.p2cc .p2bar{height:6px;border-radius:9px;background:color-mix(in srgb,var(--c) 22%,transparent);margin-top:11px;overflow:hidden}
+.p2cc .p2bar i{display:block;height:100%;background:var(--c);border-radius:9px}
+.p2gap{margin:7px 0 7px 24px;padding:3px 0 3px 22px;border-left:2px dashed var(--line);font-size:12.5px;color:var(--muted)}
+.p2ag .p2empty{padding:34px 12px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px;font-size:15px}
+.p2wd{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:12px 14px 6px;margin-bottom:10px}
+.p2wd.p2td{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.p2wd>button{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:6px}
+.p2wd>button b{font-size:16px}
+.p2wd>button span{font-size:12.5px;color:var(--muted);font-weight:600}
+.p2wd .p2tag{background:var(--blue);color:#fff;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800;margin-left:6px}
+.p2wr{display:grid;grid-template-columns:84px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:center}
+.p2wr time{font-size:13px;font-weight:700;color:var(--muted);line-height:1.3}
+.p2wr div{border-left:5px solid var(--c);padding-left:10px;font-size:15px;font-weight:700;line-height:1.25;color:var(--ink)}
+.p2wr small{display:block;font-weight:400;font-size:12.5px;color:var(--muted);margin-top:2px}
+.p2wd .p2none{padding:8px 0 10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+</style>
 </head>
 <body>
 <div id="gate"><div class="gi2"><p class="sub" style="text-align:center;margin-top:30vh">Chargement…</p></div></div>
@@ -295,8 +345,10 @@ setTimeout(function(){var g=document.getElementById("gate");
 <section class="view" id="v-news"><h2>Annonces</h2><p class="sub">Les infos importantes de la classe.</p>
 <div class="news" id="newslist"></div></section>
 
-<section class="view" id="v-edt"><h2>Emploi du temps</h2><p class="sub">Semaine type · <span id="salle"></span> · le jour actuel est en surbrillance.</p>
-<div class="scroll"><div class="wk" id="wk"></div></div></section>
+<section class="view" id="v-edt"><h2>Emploi du temps</h2><p class="sub"><span id="salle"></span> · <span id="wkRange"></span></p>
+<div class="p2seg" id="edtMode" role="tablist"><button data-m="day" class="on">Par jour</button><button data-m="week">Toute la semaine</button></div>
+<div class="dtabs" id="dtabs" role="tablist" aria-label="Jours de la semaine"></div>
+<div class="p2ag" id="wk" aria-live="polite"></div></section>
 
 <section class="view" id="v-les"><h2>Leçons en PDF</h2><p class="sub">Télécharge le cours de chaque matière. Les nouvelles leçons arrivent au fur et à mesure.</p>
 <div class="lessons" id="lessons"></div></section>
@@ -337,9 +389,9 @@ var DEF = {
   /* 4) ANNONCES (la plus récente en premier)
         jour : "AAAA-MM-JJ" → affiche un compte à rebours (optionnel, sinon mets "") */
   annonces: [
+    { date: "30 nov. 2026", jour: "",           titre: "Nouvel emploi du temps", texte: "Mis à jour le 30 novembre 2026. Nouveau cours : IECM avec Dr Miarintsoa, le mardi de 14h à 17h. Anglais (Mr Toky) : le vendredi de 15h à 17h. Tous les cours ont lieu en salle B 101. Français des affaires : Groupe 1 (N° 1 à 173) et Groupe 2 (N° 174 à 345)." },
     { date: "26 nov. 2026", jour: "",           titre: "Français des affaires · Dr Fara", texte: "🟢 NB: REHEFA MANAO FRANÇAIS DES AFFAIRES @ Dr FARA ZAY VAO MIZARA GROUPE ✅" },
-    { date: "4 déc. 2026",  jour: "2026-12-04", titre: "Début du cours de GSE avec Dr Jacques Aimé", texte: "Le vendredi 4 décembre 2026, de 7h à 10h." },
-    { date: "26 nov. 2026", jour: "",           titre: "Nouvel emploi du temps", texte: "Mis à jour le 26 novembre 2026. Tous les cours ont lieu en salle B 101. Français des affaires : Groupe 1 (N° 1 à 173) et Groupe 2 (N° 174 à 345)." }
+    { date: "4 déc. 2026",  jour: "2026-12-04", titre: "Début du cours de GSE avec Dr Jacques Aimé", texte: "Le vendredi 4 décembre 2026, de 7h à 10h." }
   ],
 
   /* 5) LEÇONS PDF (page « Leçons PDF »)
@@ -381,17 +433,18 @@ var DEF = {
     [1, 10, 12, "Français des affaires", "Dr Fara · Groupe 2"],
     [1, 14, 16, "IOB", "Mme Hoby"],
     [2, 10, 12, "MAC OS", "Mme Sylvie"],
+    [2, 14, 17, "IECM", "Dr Miarintsoa"],
     [3, 9, 11, "IOB", "Mme Hoby"],
     [4, 7, 10, "IM", "Mme Sylvie"],
     [4, 14, 17, "METU", "Pr Henri"],
     [5, 7, 10, "GSE", "Dr Jacques Aimé", "", "2026-12-04"],
-    [5, 16, 18, "Anglais", "Mr Toky"]
+    [5, 15, 17, "Anglais", "Mr Toky"]
   ]
 };
 var I=(typeof INFOS!=="undefined"&&INFOS&&INFOS.edt&&INFOS.annonces)?INFOS:DEF;
 if(!I.lecons)I.lecons=DEF.lecons;
 var S=I.edt;
-var names=["Français des affaires","IOB","MAC OS","IM","METU","GSE","Anglais"],teach={};
+var names=["Français des affaires","IOB","MAC OS","IM","METU","GSE","Anglais","IECM"],teach={};
 S.forEach(function(s){teach[s[3]]=s[4]});
 function $(i){return document.getElementById(i)}
 function hh(h){return String(h).padStart(2,"0")+"h00"}
@@ -423,12 +476,46 @@ $("gr").textContent=h<12?"Bonjour":h<18?"Bon après-midi":"Bonsoir";
  for(var o=0;o<8;o++){var d=(td+o)%7,L=S.filter(function(s){return s[0]===d&&(o>0||s[1]>h)&&act(s,o)}).sort(function(a,b){return a[1]-b[1]});
   if(L.length){$("nx").textContent="Prochain cours : "+L[0][3];$("nx2").textContent=(o===0?"Aujourd’hui":o===1?"Demain":D[d])+" · "+hh(L[0][1])+" · "+L[0][4]+" · "+(L[0][5]||I.salle);return}}
  $("nx").textContent="Aucun cours prévu";})();
-var wk=$("wk"),g='<div style="grid-row:1;border:0"></div>';
-for(var d=1;d<=5;d++)g+='<div class="h'+(d===td?' td':'')+'" style="grid-column:'+(d+1)+'">'+D[d].slice(0,3)+'.</div>';
-for(var r=7;r<18;r++){g+='<div style="grid-column:1;grid-row:'+(r-5)+'">'+r+'h</div>';
- for(d=1;d<=5;d++)g+='<div'+(d===td?' class="td"':'')+' style="grid-column:'+(d+1)+';grid-row:'+(r-5)+'"></div>'}
-S.forEach(function(s){g+='<div class="ev c'+names.indexOf(s[3])+'" style="grid-column:'+(s[0]+1)+';grid-row:'+(s[1]-5)+'/'+(s[2]-5)+'">'+s[3]+'<small>'+s[4]+(s[5]?' · '+s[5]:'')+'</small>'+(act(s,0)?'':'<small class="cd">Début le '+fd(s[6])+' · '+cdtxt(dleft(s[6]))+'</small>')+'</div>'});
-wk.innerHTML=g;
+var wk=$("wk"),dtab=$("dtabs"),DS=["Lun","Mar","Mer","Jeu","Ven"];
+var COL=[["#2b7be0"],["#8ac4f4","#161848"],["#4b3fd1"],["#0e8f9a"],["#7a3fb5"],["#1f4fa8"],["#d0498a"],["#e0662b"]];
+var mon=new Date(now.getFullYear(),now.getMonth(),now.getDate());mon.setDate(mon.getDate()+(td===0?1:td===6?2:1-td));
+function dayDate(d){var x=new Date(mon);x.setDate(mon.getDate()+d-1);return x}
+function dlab(d){var x=dayDate(d);return x.getDate()+" "+MOIS[x.getMonth()]}
+function colOf(s){return COL[names.indexOf(s[3])]||COL[0]}
+function cvar(s){var c=colOf(s);return "--c:"+c[0]+(c[1]?";--bc:"+c[1]:"")}
+function th(x){return x+"h00"}
+function started(s,d){return !s[6]||ymd(dayDate(d))>=s[6]}
+function daySlots(d){return S.filter(function(s){return s[0]===d}).sort(function(a,b){return a[1]-b[1]})}
+var sel=(td>=1&&td<=5)?td:1,mode="day";
+function card(s,d){
+ var ok=started(s,d),isT=d===td,live=isT&&ok&&h>=s[1]&&h<s[2],done=isT&&ok&&h>=s[2],b="";
+ if(live)b+='<span class="p2bdg">● En cours</span>';
+ if(done)b+='<span class="p2bdg p2g">Terminé</span>';
+ if(!ok)b+='<span class="p2bdg p2w">Début le '+fd(s[6])+' · '+cdtxt(dleft(s[6]))+'</span>';
+ var bar=live?'<div class="p2bar"><i style="width:'+Math.round((h-s[1])/(s[2]-s[1])*100)+'%"></i></div>':'';
+ return '<div class="p2slot"><div class="p2tm"><b>'+th(s[1])+'</b><span>'+th(s[2])+'</span></div>'+
+  '<div class="p2cc'+(live?' p2live':'')+(done?' p2done':'')+'" style="'+cvar(s)+'">'+b+'<h4>'+esc(s[3])+'</h4>'+
+  '<div class="p2mt"><span>👤 '+esc(s[4])+'</span><span>📍 '+esc(s[5]||I.salle)+'</span><span>⏱ '+(s[2]-s[1])+' h</span></div>'+bar+'</div></div>'}
+function renderDay(){
+ var L=daySlots(sel),tot=L.reduce(function(a,s){return a+s[2]-s[1]},0),o='<div class="p2dh"><b>'+D[sel]+' '+dlab(sel)+(sel===td?' · aujourd’hui':'')+'</b><span>'+(L.length?L.length+' cours · '+tot+' h':'')+'</span></div>';
+ if(!L.length)o+='<div class="p2empty">Aucun cours ce jour-là 🎉</div>';
+ L.forEach(function(s,k){if(k&&s[1]>L[k-1][2])o+='<div class="p2gap">Pause · '+(s[1]-L[k-1][2])+' h</div>';o+=card(s,sel)});
+ return o}
+function renderWeek(){
+ return [1,2,3,4,5].map(function(d){var L=daySlots(d),tot=L.reduce(function(a,s){return a+s[2]-s[1]},0);
+  return '<div class="p2wd'+(d===td?' p2td':'')+'"><button data-go="'+d+'"><b>'+D[d]+' '+dlab(d)+(d===td?'<i class="p2tag">Aujourd’hui</i>':'')+'</b><span>'+(L.length?tot+' h ›':'Libre ›')+'</span></button>'+
+   (L.length?L.map(function(s){return '<div class="p2wr" style="'+cvar(s)+'"><time>'+s[1]+'h – '+s[2]+'h</time><div>'+esc(s[3])+'<small>'+esc(s[4])+(started(s,d)?'':' · début le '+fd(s[6]))+'</small></div></div>'}).join(""):'<div class="p2none">Pas de cours</div>')+'</div>'}).join("")}
+function renderTabs(){
+ dtab.hidden=mode==="week";
+ dtab.innerHTML=[1,2,3,4,5].map(function(d){return '<button role="tab" data-d="'+d+'" aria-selected="'+(d===sel)+'" class="'+(d===sel?'on':'')+(d===td?' now':'')+'"><small>'+DS[d-1]+'</small><b>'+dayDate(d).getDate()+'</b><span class="p2dots">'+daySlots(d).map(function(s){return '<em style="background:'+colOf(s)[0]+'"></em>'}).join("")+'</span></button>'}).join("");
+ document.querySelectorAll("#edtMode button").forEach(function(b){b.classList.toggle("on",b.dataset.m===mode)})}
+function renderEdt(){renderTabs();wk.innerHTML=mode==="week"?renderWeek():renderDay()}
+dtab.onclick=function(e){var b=e.target.closest("button[data-d]");if(!b)return;sel=+b.dataset.d;renderEdt()};
+$("edtMode").onclick=function(e){var b=e.target.closest("button[data-m]");if(!b)return;mode=b.dataset.m;renderEdt()};
+wk.onclick=function(e){var b=e.target.closest("button[data-go]");if(!b)return;sel=+b.dataset.go;mode="day";renderEdt();window.scrollTo(0,0)};
+$("wkRange").textContent="semaine du "+dlab(1)+" au "+dlab(5);
+renderEdt();
+setInterval(function(){var n=new Date();h=n.getHours()+n.getMinutes()/60;if(n.getDay()!==td)return;renderEdt()},60000);
 $("lessons").innerHTML=(I.lecons||[]).map(function(l){return '<div class="card"><div><b>'+esc(l.matiere)+'</b><span>'+esc(l.prof||"")+(l.titre?' · '+esc(l.titre):'')+'</span></div><div class="dls"><a class="dl" href="'+esc(l.fichier)+'" target="_blank" rel="noopener">📖 Lire</a><a class="dl alt" href="'+esc(l.fichier)+'" download>⬇ Télécharger</a></div></div>'}).join("")||'<p class="sub">Aucune leçon pour le moment.</p>';
 function nz(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
 var ME="RALAIARISOA Jems Alli Figaël";

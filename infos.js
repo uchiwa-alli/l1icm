@@ -21,9 +21,9 @@ var INFOS = {
   /* 4) ANNONCES (la plus récente en premier)
         jour : "AAAA-MM-JJ" → affiche un compte à rebours (optionnel, sinon mets "") */
   annonces: [
+    { date: "30 nov. 2026", jour: "",           titre: "Nouvel emploi du temps", texte: "Mis à jour le 30 novembre 2026. Nouveau cours : IECM avec Dr Miarintsoa, le mardi de 14h à 17h. Anglais (Mr Toky) : le vendredi de 15h à 17h. Tous les cours ont lieu en salle B 101. Français des affaires : Groupe 1 (N° 1 à 173) et Groupe 2 (N° 174 à 345)." },
     { date: "26 nov. 2026", jour: "",           titre: "Français des affaires · Dr Fara", texte: "🟢 NB: REHEFA MANAO FRANÇAIS DES AFFAIRES @ Dr FARA ZAY VAO MIZARA GROUPE ✅" },
-    { date: "4 déc. 2026",  jour: "2026-12-04", titre: "Début du cours de GSE avec Dr Jacques Aimé", texte: "Le vendredi 4 décembre 2026, de 7h à 10h." },
-    { date: "26 nov. 2026", jour: "",           titre: "Nouvel emploi du temps", texte: "Mis à jour le 26 novembre 2026. Tous les cours ont lieu en salle B 101. Français des affaires : Groupe 1 (N° 1 à 173) et Groupe 2 (N° 174 à 345)." }
+    { date: "4 déc. 2026",  jour: "2026-12-04", titre: "Début du cours de GSE avec Dr Jacques Aimé", texte: "Le vendredi 4 décembre 2026, de 7h à 10h." }
   ],
 
   /* 5) LEÇONS PDF (page « Leçons PDF »)
@@ -66,10 +66,11 @@ var INFOS = {
     [1, 10, 12, "Français des affaires", "Dr Fara · Groupe 2"],
     [1, 14, 16, "IOB", "Mme Hoby"],
     [2, 10, 12, "MAC OS", "Mme Sylvie"],
+    [2, 14, 17, "IECM", "Dr Miarintsoa"],
     [3, 9, 11, "IOB", "Mme Hoby"],
     [4, 7, 10, "IM", "Mme Sylvie"],
     [4, 14, 17, "METU", "Pr Henri"],
     [5, 7, 10, "GSE", "Dr Jacques Aimé", "", "2026-12-04"],
-    [5, 16, 18, "Anglais", "Mr Toky"]
+    [5, 15, 17, "Anglais", "Mr Toky"]
   ]
 };
