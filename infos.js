@@ -12,6 +12,11 @@ var INFOS = {
   banniere: { texte: "", type: "alerte" },
 
   /* 2) SALLE par défaut de tous les cours */
+  /* Lien de l'APK à télécharger depuis le site (optionnel).
+     Envoie le fichier .apk dans le même dossier que index.html, puis mets son nom ici, par exemple "L1-ICM.apk".
+     Laisse "" pour ne pas afficher le bouton APK. */
+  apk: "",
+
   salle: "B 101",
 
   /* 3) GROUPES : le groupe 1 va du N° 1 jusqu'à ce numéro,
@@ -31,6 +36,7 @@ var INFOS = {
         fichier : chemin du PDF, par exemple "cours/SE-MacOS.pdf" */
   lecons: [
     { matiere: "Français des affaires", prof: "Dr Fara", titre: "Chapitre 1 · Technique du discours oral", fichier: "cours/FA-technique-discours-oral.pdf" },
+    { matiere: "IOB", prof: "Mme Hoby", titre: "Initiation à l’outil bureautique · Microsoft Word", fichier: "cours/IOB-initiation-outil-bureautique.pdf" },
     { matiere: "MAC OS", prof: "Mme Sylvie", titre: "Introduction aux systèmes d’exploitation et à MacOS", fichier: "cours/SE-MacOS.pdf" },
     { matiere: "IM", prof: "Mme Sylvie", titre: "Chapitre 1 · Introduction", fichier: "cours/IM-chapitre-1-introduction.pdf" },
     { matiere: "IM", prof: "Mme Sylvie", titre: "Chapitre 2 · Création d’un objet multimédia", fichier: "cours/IM-chapitre-2-creation-objet.pdf" },

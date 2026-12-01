@@ -178,6 +178,75 @@ return {
         Qz("Que doit-on écrire sur ses notes ?", "Éviter de tout rédiger : on inscrit seulement les éléments clés, les mots essentiels et les grandes lignes.", "Seulement des mots-clés et les grandes lignes", "Tout le discours rédigé", "Uniquement la conclusion", "Les réactions du public"),
         Qz("Que conseille le cours pour faire baisser la tension liée au stress ?", "L’admettre ouvertement, discrètement ou avec humour : l’humour crée un lien avec l’auditoire.", "L’admettre ouvertement, discrètement ou avec humour", "Cacher son stress à tout prix", "S’excuser longuement", "Parler plus vite")
       ] }
+    ] },
+
+    /* ------------------------------------------------------------ IOB */
+    { id: "iob", nom: "IOB · Initiation à l’outil bureautique", prof: "Mme Hoby", emoji: "📝", chapitres: [
+
+      { id: "iob1", titre: "Chapitre 1 · La bureautique et Word", fichier: "cours/IOB-initiation-outil-bureautique.pdf", qs: [
+        Qz("Qu’est-ce que la bureautique ?", "La bureautique regroupe les logiciels qui aident l’entreprise dans la rédaction de documents.", "Un ensemble de logiciels qui aident à rédiger des documents", "Un type de mobilier de bureau", "Un matériel pour imprimer", "Un réseau informatique d’entreprise"),
+        Qz("Quel logiciel de la suite Microsoft Office sert à écrire des lettres et des CV ?", "Avec Word, on écrit des lettres et on rédige des CV.", "Word", "Excel", "PowerPoint", "Outlook"),
+        Qz("Avec quel logiciel crée-t-on des présentations ?", "PowerPoint sert à créer des présentations.", "PowerPoint", "Word", "Excel", "Paint"),
+        Qz("Avec quel logiciel crée-t-on des tableaux de calcul et des graphiques ?", "Excel sert à créer des tableaux de calcul et des graphiques.", "Excel", "Word", "PowerPoint", "Paint"),
+        Qz("Que veut dire « inter compatibles » pour les logiciels de bureautique ?", "Par exemple, on peut faire un graphique sur Excel et le mettre sur Word ou PowerPoint.", "On peut utiliser le contenu d’un logiciel dans un autre", "Ils ne fonctionnent que sur le même ordinateur", "Ils sont tous gratuits", "Ils ont tous la même couleur"),
+        Qz("Word est un logiciel de…", "Word est un logiciel de traitement de texte.", "Traitement de texte", "Tableur", "Présentation", "Retouche d’images"),
+        Qz("Quelles sont les extensions d’un fichier de traitement de texte Word ?", "En général, l’extension est .doc ou .docx.", ".doc ou .docx", ".xls ou .xlsx", ".ppt ou .pptx", ".png ou .jpg"),
+        Qz("Que peut-on rédiger avec Word ?", "Word permet d’écrire des lettres, CV, documents, rapports, mémoires, livres…", "Une lettre, un rapport ou un mémoire", "Uniquement des tableaux de calcul", "Une vidéo", "Un fichier audio"),
+        Qz("Quelle est la première étape du principe de traitement de texte ?", "On commence par lancer le logiciel d’application, puis on fait la saisie brute.", "Lancer le logiciel d’application", "Faire la mise en forme", "Enregistrer le document", "Effectuer la correction automatique"),
+        Qz("Que veut dire « saisie brute » ?", "On saisit le texte au kilomètre, et les retours chariot sont faits automatiquement.", "Taper le texte d’un trait, les retours à la ligne se font automatiquement", "Mettre le texte en gras", "Corriger les fautes d’orthographe", "Choisir la couleur de la page"),
+        Qz("Quelles sont les 2 façons de lancer Word données par le cours ?", "Double clic sur le raccourci, ou clic droit / Nouveau / Document Office Word.", "Double clic sur le raccourci, ou clic droit / Nouveau / Document Office Word", "Appuyer sur CTRL + S, ou sur ALT + F4", "Cliquer sur la barre d’état, ou sur le zoom", "Brancher une clé USB, ou redémarrer l’ordinateur")
+      ] },
+
+      { id: "iob2", titre: "Chapitre 2 · L’écran de Word et le ruban", fichier: "cours/IOB-initiation-outil-bureautique.pdf", qs: [
+        Qz("Quelle partie de l’écran affiche le nom du document (par exemple Document1) ?", "La barre de titre affiche le nom du document et du logiciel.", "La barre de titre", "La barre d’état", "Le ruban", "La barre de défilement"),
+        Qz("À quoi sert la barre de défilement ?", "La barre de défilement permet de parcourir le document.", "À parcourir le document", "À enregistrer le fichier", "À changer la couleur du texte", "À fermer Word"),
+        Qz("Qu’est-ce que le ruban Office ?", "Le ruban permet d’accéder aux principales fonctionnalités de Word.", "La zone qui donne accès aux principales fonctionnalités de Word", "La zone où l’on rédige le texte", "La barre qui affiche le nombre de mots", "Le bouton qui ferme Word"),
+        Qz("Combien d’onglets importants le ruban comporte-t-il, d’après le cours ?", "Le cours explique que le ruban Office est composé de 5 onglets importants.", "5", "3", "8", "12"),
+        Qz("Quel onglet permet d’ouvrir, enregistrer et imprimer un document ?", "L’onglet Fichier (ou bouton Office) permet d’ouvrir et d’enregistrer vos documents.", "Fichier", "Accueil", "Insertion", "Références"),
+        Qz("Quel onglet sert à mettre en forme le texte (alignement, taille, couleur, police) ?", "L’onglet Accueil permet de mettre en forme vos documents.", "Accueil", "Insertion", "Mise en page", "Références"),
+        Qz("Quel onglet permet d’insérer des images, des tableaux, un en-tête ou des numéros de page ?", "L’onglet Insertion permet d’insérer des éléments dans vos documents.", "Insertion", "Accueil", "Mise en page", "Fichier"),
+        Qz("Quel onglet gère l’orientation (portrait ou paysage) et les marges ?", "L’onglet Mise en page permet de gérer l’orientation, les marges, les sauts de page, la bordure…", "Mise en page", "Accueil", "Insertion", "Références"),
+        Qz("Quel onglet permet d’ajouter une table des matières, une note de bas de page ou une bibliographie ?", "L’onglet Références gère les références du document : table des matières, notes, citations, légendes, bibliographie.", "Références", "Accueil", "Insertion", "Mise en page"),
+        Qz("Comment appelle-t-on les ensembles d’icônes qui composent un onglet ?", "Chaque onglet est composé de plusieurs groupes qui rassemblent des fonctions complémentaires.", "Des groupes", "Des tiroirs", "Des fenêtres", "Des dossiers"),
+        Qz("Quels groupes composent l’onglet Accueil ?", "L’onglet Accueil contient les groupes Presse-papiers, Police, Paragraphe, Styles et Modification.", "Presse-papiers, Police, Paragraphe, Styles, Modification", "Pages, Tableaux, Illustrations, Liens", "Marges, Orientation, Taille, Colonnes", "Table des matières, Notes, Citations, Légendes"),
+        Qz("Comment savoir à quoi sert une icône ?", "On place un bref instant le curseur dessus : une bulle jaune (info-bulle) l’explique.", "Placer le curseur dessus : une info-bulle apparaît", "Fermer puis rouvrir Word", "Appuyer sur la touche Échap", "Redémarrer l’ordinateur")
+      ] },
+
+      { id: "iob3", titre: "Chapitre 3 · Zone de rédaction, déplacement et barre d’état", fichier: "cours/IOB-initiation-outil-bureautique.pdf", qs: [
+        Qz("Qu’est-ce que la zone de rédaction ?", "C’est l’endroit où s’affiche le document ouvert, et c’est dans cette zone qu’on travaille.", "L’endroit où s’affiche le document et où l’on travaille", "La barre qui contient les onglets", "La zone qui indique la langue", "Le bouton qui ferme Word"),
+        Qz("Lequel n’est PAS une façon de se déplacer dans un document ?", "Le cours cite : la roulette de la souris, les flèches du clavier, la barre de défilement, Page Up et Page Down.", "Le bouton Fermeture", "La roulette de la souris", "Les flèches directionnelles du clavier", "Les touches Page Up et Page Down"),
+        Qz("À quoi sert principalement la barre d’état ?", "La barre d’état est principalement utilisée pour ajuster le niveau de zoom du document.", "À ajuster le niveau de zoom", "À enregistrer le document", "À écrire le texte", "À ouvrir un nouveau fichier"),
+        Qz("Quel bouton de la barre d’état permet d’agrandir l’affichage du document ?", "On clique successivement sur le bouton + pour agrandir, et sur le bouton - pour réduire.", "Le bouton +", "Le bouton -", "Le bouton Fermeture", "Le bouton disquette"),
+        Qz("Le réglage du zoom sert à…", "Le zoom est là uniquement pour le confort des yeux lors de la rédaction.", "Mieux voir le document, pour le confort des yeux", "Changer la taille réelle de la page imprimée", "Corriger les fautes", "Changer la langue du document"),
+        Qz("Que permet de modifier la barre d’état à propos de la langue ?", "La barre d’état permet de modifier le dictionnaire utilisé pour le document ouvert.", "Le dictionnaire utilisé pour le document", "La couleur du texte", "Le nom du fichier", "La marge de la page"),
+        Qz("Quelles statistiques la barre d’état affiche-t-elle ?", "Elle affiche par exemple « Page : 1 sur 2 » et « Mots : 827 ».", "Le numéro de page et le nombre de mots", "Le nom de l’auteur", "La date d’enregistrement", "La taille du fichier"),
+        Qz("Si le dictionnaire n’apparaît pas dans la barre d’état, où faut-il cliquer ?", "Onglet Révision, groupe Vérification, puis l’icône Définir la langue.", "Onglet Révision / groupe Vérification / Définir la langue", "Onglet Insertion / groupe Illustrations", "Onglet Fichier / Imprimer", "Onglet Affichage / Zoom")
+      ] },
+
+      { id: "iob4", titre: "Chapitre 4 · Enregistrer, corriger et mettre en forme", fichier: "cours/IOB-initiation-outil-bureautique.pdf", qs: [
+        Qz("Quel raccourci clavier permet d’enregistrer un document ?", "Le cours donne CTRL + S, ou l’image de la disquette, ou le bouton Office / Enregistrer.", "CTRL + S", "CTRL + C", "CTRL + V", "CTRL + X"),
+        Qz("Quelle est l’icône du ruban qui permet d’enregistrer ?", "Le cours cite l’image de la disquette.", "La disquette", "La loupe", "Les ciseaux", "Le pinceau"),
+        Qz("Dans quel ordre enregistre-t-on un document dans la fenêtre d’enregistrement ?", "On choisit le lecteur et le dossier, on nomme le fichier, puis on clique sur Enregistrer.", "Choisir le dossier, nommer le fichier, cliquer sur Enregistrer", "Cliquer sur Enregistrer, nommer le fichier, choisir le dossier", "Nommer le fichier, fermer Word, choisir le dossier", "Choisir la couleur, nommer le fichier, imprimer"),
+        Qz("Que signifie un mot souligné en rouge ou en vert ?", "Lorsqu’un mot ou une phrase est souligné en vert ou rouge, il est incorrect.", "Le mot ou la phrase est incorrect", "Le mot est en gras", "Le mot est déjà corrigé", "Le mot est un titre"),
+        Qz("Comment corrige-t-on un mot souligné ?", "Clic droit sur le mot incorrect, puis on choisit la correction proposée. Sinon, on choisit Ignorer.", "Clic droit sur le mot, puis choisir la correction (ou Ignorer)", "Double clic sur la barre d’état", "Appuyer sur CTRL + S", "Changer l’orientation de la page"),
+        Qz("En quoi consiste la mise en forme ?", "C’est modifier la forme du caractère, du mot ou de la phrase : type, taille, couleur, gras, italique, souligné.", "Modifier le type, la taille, la couleur, le gras, l’italique du texte", "Corriger les fautes d’orthographe", "Enregistrer le fichier", "Imprimer le document"),
+        Qz("Quelle est la première étape pour mettre un texte en forme ?", "On sélectionne le mot, la phrase ou le paragraphe, puis on clique sur le bouton de mise en forme de l’onglet Accueil.", "Sélectionner le mot, la phrase ou le paragraphe", "Enregistrer le fichier", "Fermer le ruban", "Imprimer le document"),
+        Qz("Comment sélectionne-t-on un mot ?", "Pour sélectionner un mot, on fait un double clic dessus.", "Par un double clic sur le mot", "Par un clic droit sur le mot", "En appuyant sur CTRL + S", "En changeant la langue"),
+        Qz("Où trouve-t-on le bouton « Taille de police » ?", "Onglet Accueil, groupe Police, bouton Taille de police.", "Onglet Accueil / groupe Police", "Onglet Insertion / groupe Tableaux", "Onglet Mise en page / groupe Marges", "Onglet Références / groupe Notes"),
+        Qz("Pourquoi cliquer sur la flèche à droite de l’icône « Couleur de police » ?", "Cette flèche donne accès à l’ensemble des couleurs disponibles.", "Pour accéder à l’ensemble des couleurs disponibles", "Pour enregistrer le texte", "Pour fermer le ruban", "Pour changer la langue")
+      ] },
+
+      { id: "iob5", titre: "Chapitre 5 · Copier, couper, rechercher et enregistrer sous", fichier: "cours/IOB-initiation-outil-bureautique.pdf", qs: [
+        Qz("Quel raccourci clavier permet de copier ?", "Copier : CTRL + C.", "CTRL + C", "CTRL + V", "CTRL + X", "CTRL + S"),
+        Qz("Quel raccourci clavier permet de coller ?", "Coller : CTRL + V.", "CTRL + V", "CTRL + C", "CTRL + X", "CTRL + S"),
+        Qz("Quel raccourci clavier permet de couper ?", "Couper : CTRL + X.", "CTRL + X", "CTRL + C", "CTRL + V", "CTRL + S"),
+        Qz("Après avoir sélectionné et copié un texte, que fait-on ?", "On clique sur le nouvel emplacement, puis on colle avec le bouton Coller ou CTRL + V.", "On clique sur le nouvel emplacement, puis on colle", "On appuie sur CTRL + X", "On enregistre le document sous un autre nom", "On ferme Word"),
+        Qz("Quel principe permet de déplacer un texte ?", "Le principe Couper / Coller sert à déplacer le texte (CTRL + X puis CTRL + V).", "Couper / Coller", "Copier / Enregistrer", "Rechercher / Remplacer", "Zoom avant / Zoom arrière"),
+        Qz("Où se trouve le bouton Rechercher ou Remplacer ?", "Onglet Accueil, groupe Modification, bouton Rechercher ou Remplacer.", "Onglet Accueil / groupe Modification", "Onglet Insertion / groupe Pages", "Onglet Fichier / Imprimer", "Onglet Affichage / Zoom"),
+        Qz("Quels onglets contient la fenêtre « Rechercher et remplacer » ?", "La fenêtre propose trois onglets : Rechercher, Remplacer et Atteindre.", "Rechercher, Remplacer, Atteindre", "Copier, Couper, Coller", "Ouvrir, Fermer, Imprimer", "Gras, Italique, Souligné"),
+        Qz("Quand utilise-t-on « Enregistrer sous » ?", "Enregistrer sous permet de sauvegarder une première fois le fichier : le nommer, choisir son type et son emplacement.", "Pour enregistrer le fichier une première fois (nom, type, emplacement)", "Pour réenregistrer rapidement les modifications", "Pour fermer Word", "Pour imprimer le fichier"),
+        Qz("À quoi sert « Enregistrer » ?", "Une fois le fichier enregistré à l’endroit voulu, Enregistrer permet de réenregistrer rapidement les modifications.", "À réenregistrer rapidement les modifications d’un fichier déjà enregistré", "À choisir le type du fichier", "À copier le fichier dans un autre dossier", "À changer la langue du fichier")
+      ] }
     ] }
   ]
 };
