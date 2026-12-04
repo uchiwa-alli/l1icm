@@ -401,6 +401,47 @@ body:has(#app:not([hidden])){padding-left:240px;padding-bottom:0}
 @media (max-width:360px){#tabs button{font-size:9.5px}}
 @media (min-width:1000px){#essentiel{align-items:center}.ess-box{border-radius:24px;max-width:600px}.ess-grab{display:none}#tabs button.open{background:color-mix(in srgb,var(--blue) 14%,var(--surface))}}
 </style>
+<style id="ultrawide">
+#uw-bg,#uw-l,#uw-r{display:none}
+@media (min-aspect-ratio:21/10) and (min-width:2200px){
+ #uw-bg{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+ #uw-bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.38;animation:uwd 18s ease-in-out infinite alternate}
+ #uw-bg i:nth-child(1){width:34vw;height:34vw;left:-6vw;top:-10vw;background:#2b7be0}
+ #uw-bg i:nth-child(2){width:30vw;height:30vw;right:-6vw;bottom:-12vw;background:#8ac4f4;animation-delay:-6s}
+ #uw-bg i:nth-child(3){width:22vw;height:22vw;left:40vw;top:30vh;background:#6a5cff;opacity:.25;animation-delay:-11s}
+ @keyframes uwd{to{transform:translate(6vw,4vw) scale(1.15)}}
+ #app{max-width:1560px}
+ #v-home>.hhero,#v-home>#qhero{grid-column:1/-1}
+ #v-home .hhero h1{font-size:clamp(40px,3vw,64px)}
+ #v-home .hhero p{font-size:clamp(16px,1.2vw,22px)}
+ #v-home .qa i{width:78px;height:78px;font-size:34px}
+ #v-home .qa button{font-size:15px}
+ #v-home .qa{gap:56px}
+ #v-home .sec h3{font-size:24px}
+ #uw-l,#uw-r{display:flex;position:fixed;top:0;bottom:0;max-width:640px;flex-direction:column;justify-content:center;gap:20px;pointer-events:none}
+ #uw-l{right:calc(50vw + 684px);width:min(640px,calc(50vw - 660px - 264px - 24px));animation:in .9s .2s both}
+ #uw-r{left:calc(50vw + 924px);width:min(640px,calc(50vw - 900px - 48px));animation:in .9s .5s both}
+ .uw-news{pointer-events:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:20px;padding:16px 20px;display:flex;flex-direction:column;gap:6px}
+ .uw-news small{color:var(--muted);font-weight:700;font-size:13px}
+ .uw-news b{color:var(--ink);font-size:clamp(16px,1.15vw,22px)}
+ .uw-news span{color:var(--muted);font-size:clamp(13px,.9vw,16px);line-height:1.45;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+ #uw-l,#uw-r{container-type:inline-size}
+ #uw-l h2{font-size:10cqw}
+ #uw-r h2{font-size:8.4cqw}
+ #uw-l h2,#uw-r h2{margin:0;line-height:1.05;letter-spacing:-.035em;color:var(--ink)}
+ #uw-l h2 em,#uw-r h2 em{font-style:normal;background:linear-gradient(90deg,var(--blue),var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent}
+ #uw-l p,#uw-r p{margin:0;color:var(--muted);font-size:clamp(15px,1.05vw,20px);line-height:1.5}
+ .uw-chip{align-self:flex-start;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:8px 16px;font-size:14px;font-weight:700}
+ .uw-clock{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+ .uw-clock b{font-size:clamp(56px,5vw,104px);font-weight:800;letter-spacing:-.05em;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+ .uw-clock small{color:var(--muted);font-size:16px;text-transform:capitalize}
+ .uw-card{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:30px;display:flex;flex-direction:column;gap:18px;box-shadow:0 24px 60px rgba(22,24,72,.14)}
+ .uw-card ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;color:var(--ink);font-weight:600;font-size:clamp(14px,.95vw,18px)}
+ .uw-cta{pointer-events:auto;align-self:flex-start;background:var(--blue);color:#fff;text-decoration:none;font-weight:800;border-radius:99px;padding:14px 30px;font-size:17px;transition:transform .15s}
+ .uw-cta:hover{transform:translateY(-2px)}
+ .uw-sig{font-family:"Snell Roundhand","Segoe Script","Brush Script MT","Lucida Handwriting","Dancing Script",cursive;font-size:clamp(40px,3vw,64px);line-height:1;color:var(--blue);transform:rotate(-3deg);transform-origin:left}
+}
+</style>
 </head>
 
 <body>
@@ -430,6 +471,24 @@ setTimeout(function(){var g=document.getElementById("gate");
 </div>
 
 
+<div id="uw-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<aside id="uw-l" aria-hidden="true">
+<span class="uw-chip">🖥️ Écran panoramique détecté</span>
+<h2>Vous avez de la place.<br><em>Je l’ai remplie.</em></h2>
+<p>Ce site s’adapte aux écrans ultra larges comme le vôtre. Sur un écran normal, vous ne verriez rien de tout ça.</p>
+<div class="uw-news" id="uw-n" hidden><small id="uw-nd"></small><b id="uw-nt"></b><span id="uw-nx"></span></div>
+<div class="uw-clock"><b id="uw-t">--:--</b><small id="uw-d"></small></div>
+</aside>
+<aside id="uw-r" aria-label="Candidature d’Alli">
+<div class="uw-card">
+<span class="uw-chip">💼 Candidature</span>
+<h2>Moi, c’est <em>Alli</em>. Je voudrais rejoindre l’administration de l’EMIT.</h2>
+<p>Étudiant en L1 ICM, aspirant développeur Full-Stack Web et autodidacte. Ce site est ma façon de montrer ce que le numérique peut apporter à l’école.</p>
+<ul><li>🗓️ Emploi du temps et annonces</li><li>🧠 Quiz du jour et leçons PDF</li><li>👥 Annuaire de 345 étudiants</li><li>🔐 Comptes et profils personnels</li></ul>
+<a class="uw-cta" href="https://www.facebook.com/profile.php?id=61593380452057" target="_blank" rel="noopener">Me contacter</a>
+<div class="uw-sig">Alli</div>
+</div>
+</aside>
 <section class="view on" id="v-home">
 <div class="hhero"><div class="htop"><div><small id="gr">Bonjour</small><h1>L1 ICM</h1></div><img class="lg" alt="Logo L1 ICM"></div><p>Apprendre, échanger, réussir ensemble.</p><div class="hnext"><strong id="nx">…</strong><small id="nx2"></small></div></div>
 <div class="qa"><button data-h="quiz"><i>🧠</i>Quiz</button><button data-h="news"><i>📢</i>Annonces</button><button data-h="les"><i>📚</i>Cours</button><button data-h="edt"><i>🗓️</i>Planning</button><button data-h="cls"><i>👥</i>Classe</button></div>
@@ -779,6 +838,18 @@ qHero();route();
  box.addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".tile"))fermer()});
  window.addEventListener("hashchange",fermer);
  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!box.hidden)fermer()});
+})();
+</script>
+<script>
+(function(){
+ var t=document.getElementById("uw-t"),d=document.getElementById("uw-d");
+ if(!t||!d)return;
+ function tick(){var n=new Date();
+  t.textContent=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+  d.textContent=n.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+ tick();setInterval(tick,15000);
+ try{var a=(window.I&&I.annonces&&I.annonces[0]);var n=document.getElementById("uw-n");
+  if(a&&n){document.getElementById("uw-nd").textContent="📢 Dernière annonce · "+a.date;document.getElementById("uw-nt").textContent=a.titre;document.getElementById("uw-nx").textContent=a.texte;n.hidden=false}}catch(e){}
 })();
 </script>
 </body>
