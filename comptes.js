@@ -21,6 +21,7 @@ if (!(cfg.apiKey && cfg.projectId)) {            /* configuration incomplète : 
 var MUST = C.obligatoire !== false;              /* connexion obligatoire, sauf si firebase-config.js met explicitement false */
 if (!MUST) root.classList.remove("locked");
 var DOM = C.domaine || "l1icm.app";
+var AR = window.ACCES_RESTREINT || { on: false, nums: [] };
 var $ = function (i) { return document.getElementById(i); };
 function E(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 function noop() {}
@@ -205,7 +206,7 @@ function nbU(u) { if (u.num >= 900) return '<div class="nb g1"><b>' + u.num + "<
 /* ---------- Authentification ---------- */
 /* Accès autorisé = administrateur (document admins/<uid> lu sur Firestore) OU élève dont le profil est « actif ».
    Les règles Firestore refont la même vérification côté serveur : ce code ne fait que l'affichage. */
-function allowed() { return ST === "in" && (isAdmin || (!!prof && eff(prof) === "actif")); }
+function allowed() { return ST === "in" && (isAdmin || (!!prof && eff(prof) === "actif" && (!AR.on || AR.nums.indexOf(+prof.num) > -1))); }
 function stopWatch() { if (unsub) { try { unsub(); } catch (e) {} unsub = null; } }
 function wipe() {                                /* efface tout ce qui est privé quand la session se termine */
   AD = {}; welcome = false; pfDirty = false; pfPhoto = ""; pubAt = 0; pubSt = 0;
@@ -336,7 +337,7 @@ window.L1 = {
 };
 
 function render() {
-  var ok = allowed(), blocked = ST === "in" && !isAdmin && !!prof && !ok;
+  var ok = allowed(), closed = AR.on && ST === "in" && !isAdmin && !!prof && AR.nums.indexOf(+prof.num) < 0, blocked = ST === "in" && !isAdmin && !!prof && !ok && !closed;
   acc.textContent = ok ? (isAdmin ? "🛡️" : "👤 " + prof.num) : "👤";
   tAcc.querySelector("b").textContent = ok ? "Mon compte" : "Compte";
   tAcc.querySelector("span").textContent = ok ? (isAdmin ? "Connecté en admin" : "N° " + prof.num + (prof.num >= 900 ? " · Professeur" : " · Groupe " + (prof.num <= G1 ? 1 : 2))) : "Connexion · Inscription";
@@ -351,10 +352,11 @@ function render() {
   var needGate = MUST && !ok && !blocked;
   gate.hidden = !needGate;
   if (needGate) {
-    var g = '<div class="gi2"><img src="' + LOGO + '" alt=""><h2>L1 ICM</h2><p class="sub">Connecte-toi avec ton compte de la classe pour accéder au site.</p><div class="card" id="gb">';
+    var g = AR.on ? '<div class="gi2"><img src="' + LOGO + '" alt=""><h2>' + E(AR.titre) + '</h2><div class="card" style="text-align:left">' + AR.texte.map(function (p) { return "<p>" + E(p) + "</p>"; }).join("") + '<p class="sub" style="margin:0">' + E(AR.signature) + '</p></div><div class="card" id="gb" style="margin-top:12px">' : '<div class="gi2"><img src="' + LOGO + '" alt=""><h2>L1 ICM</h2><p class="sub">Connecte-toi avec ton compte de la classe pour accéder au site.</p><div class="card" id="gb">';
     if (ST === "load") g += "Chargement…"; else if (ST === "err") g += '<p class="msg ko">' + E(notice || "Impossible de joindre le serveur.") + '</p><button class="qgo" onclick="location.reload()">Réessayer</button>';
     gate.innerHTML = g + "</div></div>";
-    if (ST === "out") authUI($("gb"));
+    if (ST === "out") { if (AR.on) { $("gb").innerHTML = '<button class="qgo alt" id="gres">🔐 Accès réservé</button>'; $("gres").onclick = function () { authUI($("gb")); [].forEach.call($("gb").querySelectorAll("button"), function (b) { if (b.textContent.trim() === "Inscription") b.hidden = true; }); }; } else authUI($("gb")); }
+    else if (closed) { $("gb").innerHTML = '<p class="sub">Compte connecté : accès non autorisé pendant la suspension.</p><button class="qgo" id="glo">Se déconnecter</button>'; $("glo").onclick = function () { auth.signOut(); }; }
   }
   blk.hidden = !blocked;
   if (blocked) {
