@@ -6,7 +6,7 @@
    ============================================================ */
 window.ACCES_RESTREINT = {
   on: true,
-  nums: [194],   /* N° 194 = RALAIARISOA Jems Alli Figaël ; l'admin est reconnu par son compte */
+  nums: [194, 183],   /* 194 = RALAIARISOA Jems Alli Figaël · 183 = RAKOTOFALIARISOA Valisoa Cathia Andrée ; l'admin est reconnu par son compte */
   titre: "Accès temporairement suspendu",
   intro: [
     "La plateforme L1 ICM est actuellement fermée à l’ensemble des étudiants.",
