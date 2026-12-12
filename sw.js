@@ -1,36 +1,45 @@
-/* Service worker L1 ICM · © 2026 Alli · ALLI.DEV
-   Réseau d'abord (les mises à jour arrivent tout de suite), cache en secours hors ligne.
-   Ne touche jamais aux requêtes externes (Firebase, polices…). */
-var CACHE = "l1icm-v1";
-var SHELL = ["./", "index.html", "infos.js?v=3", "manifest.json", "icon-192.png", "icon-512.png"];
-
+/* Service worker · L1 · mode hors ligne · © 2026 Alli · ALLI.DEV */
+var V = "v2", SHELL = "l1-shell-" + V, COURS = "l1-cours-" + V;
+var FILES = ["./", "index.html", "ui.css?v=4", "manifest.json", "icon-192.png", "icon-512.png", "infos.js?v=3", "eleves.js", "quiz.js?v=2", "quiz-iob.js?v=1", "eleves-aes.js?v=1", "eleves-info.js?v=1", "edt-filieres.js?v=1", "filieres.js?v=1", "acces.js?v=1", "presentation.js?v=1", "academie.js?v=5", "firebase-config.js", "profs.js", "comptes.js?v=10", "pages-contenu.js?v=3", "social.js?v=8", "nouveautes.js?v=2", "offline.js?v=1"];
+var CDN = ["https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js", "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js", "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"];
 self.addEventListener("install", function (e) {
-  e.waitUntil(
-    caches.open(CACHE).then(function (c) {
-      return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); }));
-    }).then(function () { return self.skipWaiting(); })
-  );
+  e.waitUntil(caches.open(SHELL).then(function (c) {
+    return Promise.all(FILES.map(function (u) { return c.add(new Request(u, { cache: "reload" })).catch(function () {}); })
+      .concat(CDN.map(function (u) { return fetch(u, { mode: "no-cors" }).then(function (r) { return c.put(u, r); }).catch(function () {}); })));
+  }).then(function () { return self.skipWaiting(); }));
 });
-
 self.addEventListener("activate", function (e) {
-  e.waitUntil(
-    caches.keys().then(function (ks) {
-      return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-    }).then(function () { return self.clients.claim(); })
-  );
+  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== SHELL && k !== COURS; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
 });
-
+function swr(req, name) {
+  return caches.open(name).then(function (c) {
+    return c.match(req).then(function (hit) {
+      var net = fetch(req).then(function (r) { if (r && (r.ok || r.type === "opaque")) c.put(req, r.clone()); return r; }).catch(function () { return hit; });
+      return hit || net;
+    });
+  });
+}
+/* Réseau d'abord (les mises à jour arrivent tout de suite), cache en secours si hors ligne ou réseau trop lent. */
+function netFirst(req) {
+  return caches.open(SHELL).then(function (c) {
+    return new Promise(function (ok) {
+      var done = false, t = setTimeout(function () { c.match(req).then(function (h) { if (h && !done) { done = true; ok(h); } }); }, 4000);
+      fetch(req).then(function (r) { if (r && r.ok) c.put(req, r.clone()); if (!done) { done = true; clearTimeout(t); ok(r); } })
+        .catch(function () { clearTimeout(t); c.match(req).then(function (h) { if (!done) { done = true; ok(h || Response.error()); } }); });
+    });
+  });
+}
 self.addEventListener("fetch", function (e) {
-  var r = e.request;
+  var r = e.request, u = new URL(r.url);
   if (r.method !== "GET") return;
-  var u = new URL(r.url);
-  if (u.origin !== location.origin) return;
-  e.respondWith(
-    fetch(r).then(function (res) {
-      if (res && res.ok) { var cp = res.clone(); caches.open(CACHE).then(function (c) { c.put(r, cp); }); }
-      return res;
-    }).catch(function () {
-      return caches.match(r).then(function (m) { return m || (r.mode === "navigate" ? caches.match("index.html") : undefined); });
-    })
-  );
+  if (r.mode === "navigate") {
+    e.respondWith(fetch(r).then(function (res) { var cp = res.clone(); caches.open(SHELL).then(function (c) { c.put("index.html", cp); }); return res; })
+      .catch(function () { return caches.match("index.html").then(function (h) { return h || caches.match("./"); }); }));
+    return;
+  }
+  if (u.origin === location.origin) {
+    if (/\/cours\//.test(u.pathname)) { e.respondWith(caches.open(COURS).then(function (c) { return c.match(r, { ignoreSearch: true }).then(function (h) { return h || fetch(r); }); })); return; }
+    e.respondWith(netFirst(r)); return;
+  }
+  if (/(^|\.)gstatic\.com$|^fonts\.googleapis\.com$/.test(u.hostname)) e.respondWith(swr(r, SHELL));
 });

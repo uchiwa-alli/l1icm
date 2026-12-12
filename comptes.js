@@ -22,6 +22,16 @@ var MUST = C.obligatoire !== false;              /* connexion obligatoire, sauf 
 if (!MUST) root.classList.remove("locked");
 var DOM = C.domaine || "l1icm.app";
 var AR = window.ACCES_RESTREINT || { on: false, nums: [] };
+var OFFK = "l1_offline";
+function offSave() { try { if (ST === "in" && (isAdmin || (prof && !prof.offline))) localStorage.setItem(OFFK, JSON.stringify({ n: prof ? prof.num : 0, nm: prof ? prof.nom : "", a: isAdmin ? 1 : 0, t: Date.now() })); } catch (e) {} }
+function offTry() {
+  try {
+    var o = JSON.parse(localStorage.getItem(OFFK) || "null"); if (!o || Date.now() - o.t > 30 * 864e5) return false;
+    isAdmin = !!o.a; prof = o.a ? null : { num: o.n, nom: o.nm, id: String(o.n), statut: "actif", jusqua: null, offline: true };
+    user = user || { uid: "offline" }; ST = "in"; notice = ""; render(); return true;
+  } catch (e) { return false; }
+}
+window.addEventListener("online", function () { if (prof && prof.offline) location.reload(); });
 var CLCSS = ".cl{position:relative;overflow:hidden;border-radius:26px;padding:22px 20px 18px;color:#fff;background:linear-gradient(160deg,#0b2447,#123B70 50%,#1877F2);text-align:left;box-shadow:0 14px 40px rgba(18,59,112,.35)}.cl>*{position:relative;z-index:1}.cl i.p{position:absolute;z-index:0;border-radius:50%;background:rgba(255,255,255,.12);animation:clf 9s ease-in-out infinite}@keyframes clf{50%{transform:translateY(-26px) scale(1.15)}}.cl .ic{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:36px;background:rgba(255,255,255,.14);margin-bottom:14px;animation:clb 3.2s ease-in-out infinite}.cl .ic:after{content:\"\";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(255,255,255,.35);animation:clr 2.4s ease-out infinite}@keyframes clb{50%{transform:translateY(-6px)}}@keyframes clr{from{transform:scale(.8);opacity:.9}to{transform:scale(1.35);opacity:0}}.cl h2{margin:0 0 10px;font-size:27px;line-height:1.15;color:#fff}.cl p{margin:0 0 10px;line-height:1.5;opacity:.95;color:#fff}.cl .a{opacity:0;animation:clu .7s ease forwards}@keyframes clu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}.cl .st{margin:16px 0 8px}.cl .s{display:flex;gap:12px;position:relative;padding-bottom:14px}.cl .s:not(:last-child):before{content:\"\";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:rgba(255,255,255,.25)}.cl .s.ok:not(:last-child):before{background:#2fbf9b}.cl .d{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:rgba(255,255,255,.2)}.cl .s.ok .d{background:#2fbf9b}.cl .s.cur .d{background:#fff;color:#123B70;animation:clp 1.6s infinite}@keyframes clp{0%{box-shadow:0 0 0 0 rgba(255,255,255,.6)}100%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}.cl .s.nx{opacity:.6}.cl small{opacity:.85;font-weight:400;font-size:13px}.cl .sg{font-size:13px;opacity:.75;margin-top:8px}.cl .ct{display:block;text-align:center;background:#fff;color:#123B70;font-weight:800;border-radius:14px;padding:13px;margin-top:12px;text-decoration:none}@media(prefers-reduced-motion:reduce){.cl *{animation:none!important}.cl .a{opacity:1}}";
 function closedHTML() {
   var d = 0, nx = function () { d += 0.18; return ' style="animation-delay:' + d.toFixed(2) + 's"'; }, cur = AR.etape == null ? 1 : AR.etape;
@@ -184,8 +194,8 @@ loadScript(BASE + "app-compat.js")
     firebase.initializeApp(cfg); auth = firebase.auth(); db = firebase.firestore();
     auth.onAuthStateChanged(onAuth);
   })
-  .catch(function () { ST = "err"; notice = "Impossible de joindre le serveur. Vérifie ta connexion."; render(); });
-setTimeout(function () { if (ST === "load") { ST = "err"; notice = "Le serveur met trop de temps à répondre."; render(); } }, 20000);
+  .catch(function () { if (offTry()) return; ST = "err"; notice = "Impossible de joindre le serveur. Vérifie ta connexion."; render(); });
+setTimeout(function () { if (ST === "load") { if (offTry()) return; ST = "err"; notice = "Le serveur met trop de temps à répondre."; render(); } }, 20000);
 render();
 
 function fr(e) {
@@ -207,18 +217,19 @@ function fr(e) {
 }
 function eff(p) { if (p.statut === "suspendu" && p.jusqua && ms(p.jusqua) && ms(p.jusqua) < Date.now()) return "actif"; return p.statut; }
 var PL = (window.PROFS || []).map(function (p) { return { n: p.n, g: 1, nums: p.nums, prof: true }; });   /* profs : numéros 901 et plus */
-function ALL() { return ROWS.concat(PL); }
+function ALL() { return (window.ROWS_ALL || ROWS).concat(PL); }
 function rowByNum(n) { var A = ALL(); for (var i = 0; i < A.length; i++) if (A[i].nums.indexOf(n) > -1) return A[i]; return null; }
-function isTch() { return !!prof && +prof.id >= 900; }
-function nbHTML(r) { if (r.prof) return '<div class="nb g1"><b>' + r.nums[0] + "</b><small>PROF</small></div>"; return '<div class="nb g' + r.g + '"><b' + (r.nums.length > 1 ? ' class="m"' : "") + ">" + r.nums.join(" · ") + "</b><small>GROUPE " + r.g + "</small></div>"; }
-function nbU(u) { if (u.num >= 900) return '<div class="nb g1"><b>' + u.num + "</b><small>PROF</small></div>"; var g = u.num <= G1 ? 1 : 2; return '<div class="nb g' + g + '"><b>' + u.num + "</b><small>GROUPE " + g + "</small></div>"; }
+function isTch() { return !!prof && +prof.id >= 900 && +prof.id < 1000; }
+function nbHTML(r) { if (r.prof) return '<div class="nb g1"><b>' + r.nums[0] + "</b><small>PROF</small></div>"; return '<div class="nb g' + r.g + '"><b' + (r.nums.length > 1 ? ' class="m"' : "") + ">" + (r.dn || r.nums).join(" · ") + "</b><small>GROUPE " + (r.gl || r.g) + "</small></div>"; }
+function nbU(u) { if (u.num >= 900 && u.num < 1000) return '<div class="nb g1"><b>' + u.num + "</b><small>PROF</small></div>"; var f = FILINFO(u.num); return '<div class="nb g' + f.g + '"><b>' + f.n + "</b><small>" + (f.fil === "icm" ? "GROUPE " + f.g : f.nom.toUpperCase() + " · " + f.gl) + "</small></div>"; }
 
 /* ---------- Authentification ---------- */
 /* Accès autorisé = administrateur (document admins/<uid> lu sur Firestore) OU élève dont le profil est « actif ».
    Les règles Firestore refont la même vérification côté serveur : ce code ne fait que l'affichage. */
 function allowed() { return ST === "in" && (isAdmin || (!!prof && eff(prof) === "actif" && (!AR.on || AR.nums.indexOf(+prof.num) > -1))); }
 function stopWatch() { if (unsub) { try { unsub(); } catch (e) {} unsub = null; } }
-function wipe() {                                /* efface tout ce qui est privé quand la session se termine */
+function wipe() {
+  try { localStorage.removeItem(OFFK); } catch (e) {}                                /* efface tout ce qui est privé quand la session se termine */
   AD = {}; welcome = false; pfDirty = false; pfPhoto = ""; pubAt = 0; pubSt = 0;
   Object.keys(PUB).forEach(function (k) { delete PUB[k]; }); if (typeof pp === "function") pp();
   $("v-admin").innerHTML = ""; $("v-appel").innerHTML = ""; $("v-compte").innerHTML = ""; $("v-conf").innerHTML = ""; $("v-sondages").innerHTML = ""; SD = { list: [], mine: {} }; AC = { doc: null, st: 0, page: "hub", run: null, board: null, tab: "sem", chain: null, err: "" }; CF = { posts: [], auth: {}, pend: [], mine: [], com: {}, open: {} };
@@ -227,6 +238,7 @@ function wipe() {                                /* efface tout ce qui est priv�
 }
 function onAuth(u) {
   if (busy) return Promise.resolve();
+  if (u && !navigator.onLine && offTry()) return Promise.resolve();
   var tok = ++seq; stopWatch();
   user = u; prof = null; isAdmin = false;
   if (!u) { ST = "out"; if (hadSession) { hadSession = false; wipe(); } render(); return Promise.resolve(); }
@@ -257,12 +269,12 @@ function bump(num) {
 }
 function first() { if (!tracked) { tracked = true; if (!isAdmin) track(); } }
 
-function login(idv, pw) {
+function login(idv, pw, fid, grp) {
   idv = idv.trim(); var email;
   if (idv.indexOf("@") > -1) email = idv.toLowerCase();
   else {
-    var r = /^\d+$/.test(idv) ? rowByNum(+idv) : null;
-    if (!r) return Promise.reject({ message: "Numéro introuvable. Utilise ton N° sur la liste de la classe." });
+    var r = /^\d+$/.test(idv) ? (+idv >= 900 && +idv < 1000 ? rowByNum(+idv) : FILFIND(fid || "icm", grp, +idv)) : null;
+    if (!r) return Promise.reject({ message: "Numéro introuvable dans cette mention. Vérifie la mention (et le groupe) et utilise ton N° sur la liste de la classe." });
     email = r.nums[0] + "@" + DOM;
   }
   return auth.signInWithEmailAndPassword(email, pw);
@@ -278,7 +290,7 @@ function register(r, pw) {
     return ref.get().then(function (s) {
       if (s.exists) return;
       var F = firebase.firestore.FieldValue;
-      return ref.set({ num: +num, nom: r.n, groupe: r.g, statut: "attente", jusqua: null, bgAdmin: true, note: "", creeLe: F.serverTimestamp(), derniereConnexion: F.serverTimestamp(), connexions: 1 });
+      return ref.set({ num: +num, nom: r.n, groupe: r.g, fil: r.fil || "icm", gl: r.gl || r.g, statut: "attente", jusqua: null, bgAdmin: true, note: "", creeLe: F.serverTimestamp(), derniereConnexion: F.serverTimestamp(), connexions: 1 });
     });
   }).then(function () { busy = false; welcome = true; return onAuth(auth.currentUser); })
     .catch(function (e) { busy = false; if (auth.currentUser) auth.signOut().catch(noop); throw e; });
@@ -289,12 +301,12 @@ function authUI(box, mode) {
   var h = '<div class="tabs"><button data-m="login"' + (mode === "login" ? ' class="on"' : "") + '>Connexion</button><button data-m="reg"' + (mode === "reg" ? ' class="on"' : "") + ">Inscription</button></div>";
   if (notice) { h += '<p class="msg ko">' + E(notice) + "</p>"; notice = ""; }
   if (mode === "login") {
-    h += '<form class="fm"><label>N° de liste<input type="text" name="ident" inputmode="numeric" autocomplete="username" placeholder="ex. 194" required></label>' +
+    h += '<form class="fm"><label>Mention<select name="fil">' + FOPT() + '</select></label><label class="grl" hidden>Groupe<select name="grp"><option value="A">Groupe A</option><option value="B">Groupe B</option></select></label><label>N° de liste<input type="text" name="ident" inputmode="numeric" autocomplete="username" placeholder="ex. 194" required></label>' +
       '<label>Mot de passe<input type="password" name="pw" autocomplete="current-password" required></label>' +
       '<button class="qgo" type="submit">Se connecter</button><p class="msg f"></p></form>';
   } else {
     h += '<p class="sub" style="margin:0 0 6px;font-size:14px">Élèves et professeurs de la classe : retrouve ton nom dans la liste.</p>' +
-      '<form class="fm"><label>Ton nom ou ton numéro<input type="text" name="s" autocomplete="off" placeholder="ex. RAKOTO ou 194"></label>' +
+      '<form class="fm"><label>Ta mention<select name="fil">' + FOPT() + '</select></label><label>Ton nom ou ton numéro<input type="text" name="s" autocomplete="off" placeholder="ex. RAKOTO ou 194"></label>' +
       '<div class="pk"></div><div class="cho" hidden></div>' +
       '<label>Mot de passe (6 caractères minimum)<input type="password" name="pw" autocomplete="new-password" required></label>' +
       '<label>Confirmer le mot de passe<input type="password" name="pw2" autocomplete="new-password" required></label>' +
@@ -305,18 +317,22 @@ function authUI(box, mode) {
   box.querySelectorAll(".tabs button").forEach(function (b) { b.onclick = function () { authUI(box, b.dataset.m); }; });
   var f = box.querySelector("form"), m = box.querySelector(".msg.f"), btn = f.querySelector(".qgo");
   function say(t, k) { m.className = "msg f" + (k ? " " + k : ""); m.textContent = t; }
+  try { var sv = (localStorage.getItem("l1emit_fil") || "").split("|")[0]; if (sv) f.elements.fil.value = sv; } catch (e) {}
   if (mode === "login") {
+    var gl = box.querySelector(".grl"), fs = f.elements.fil;
+    fs.onchange = function () { gl.hidden = fs.value !== "info"; }; fs.onchange();
     f.onsubmit = function (e) {
       e.preventDefault(); say("Connexion…"); btn.disabled = true;
-      login(f.elements.ident.value, f.elements.pw.value).then(function () { say(""); }).catch(function (er) { say(fr(er), "ko"); btn.disabled = false; });
+      login(f.elements.ident.value, f.elements.pw.value, f.elements.fil.value, f.elements.fil.value === "info" ? f.elements.grp.value : "A").then(function () { say(""); }).catch(function (er) { say(fr(er), "ko"); btn.disabled = false; });
     };
     return;
   }
   var sel = null, s = f.elements.s, pk = box.querySelector(".pk"), cho = box.querySelector(".cho");
+  f.elements.fil.onchange = function () { sel = null; s.value = ""; pk.innerHTML = ""; cho.hidden = true; s.parentNode.hidden = false; };
   s.oninput = function () {
     var q = s.value.trim(); pk.innerHTML = "";
     var isN = /^\d+$/.test(q); if (!q || (!isN && q.length < 2)) return;
-    var k = nkey(q), L = ALL().filter(function (r) { return isN ? r.nums.indexOf(+q) > -1 : nkey(r.n).indexOf(k) > -1; }).slice(0, 6);
+    var k = nkey(q), L = ALL().filter(function (r) { return (r.prof || (r.fil || "icm") === f.elements.fil.value) && (isN ? (r.dn || r.nums).indexOf(+q) > -1 : nkey(r.n).indexOf(k) > -1); }).slice(0, 6);
     pk.innerHTML = L.length ? L.map(function (r) { return '<button type="button" data-i="' + ALL().indexOf(r) + '">' + nbHTML(r) + "<span>" + E(r.n) + "</span></button>"; }).join("")
       : '<span class="hint">Aucun nom trouvé. Seuls les élèves et professeurs de la liste peuvent s’inscrire.</span>';
     pk.querySelectorAll("button").forEach(function (b) {
@@ -347,10 +363,12 @@ window.L1 = {
 };
 
 function render() {
+  offSave();
+  try { if (isAdmin && ST === "in") FILS_UI.admin(true); else if (allowed() && prof) FILS_UI.student(prof.num); else FILS_UI.admin(false); } catch (e) {}
   var ok = allowed(), closed = AR.on && ST === "in" && !isAdmin && !!prof && AR.nums.indexOf(+prof.num) < 0, blocked = ST === "in" && !isAdmin && !!prof && !ok && !closed;
   acc.textContent = ok ? (isAdmin ? "🛡️" : "👤 " + prof.num) : "👤";
   tAcc.querySelector("b").textContent = ok ? "Mon compte" : "Compte";
-  tAcc.querySelector("span").textContent = ok ? (isAdmin ? "Connecté en admin" : "N° " + prof.num + (prof.num >= 900 ? " · Professeur" : " · Groupe " + (prof.num <= G1 ? 1 : 2))) : "Connexion · Inscription";
+  tAcc.querySelector("span").textContent = ok ? (isAdmin ? "Connecté en admin" : FILLBL(prof.num)) : "Connexion · Inscription";
   tAdm.hidden = !(ok && isAdmin); tApl.hidden = !(ok && canPost());
   tConf.hidden = !(ok && !isTch()); tConf.querySelector("small").textContent = isAdmin ? "Valider et modérer les messages" : "Anonyme pour la classe · écris, aime, commente"; tConf.querySelector("em").hidden = seenCf();
   tSond.hidden = !(ok && !isTch()); tSond.querySelector("b").textContent = "Qui est le plus… ?"; tSond.querySelector("span").textContent = "Vote pour tes camarades";
@@ -362,7 +380,7 @@ function render() {
   var needGate = MUST && !ok && !blocked;
   gate.hidden = !needGate;
   if (needGate) {
-    var g = AR.on ? closedHTML() : '<div class="gi2"><img src="' + LOGO + '" alt=""><h2>L1 ICM</h2><p class="sub">Connecte-toi avec ton compte de la classe pour accéder au site.</p><div class="card" id="gb">';
+    var g = AR.on ? closedHTML() : '<div class="gi2"><img src="' + LOGO + '" alt=""><h2>L1 EMIT</h2><p class="sub">Connecte-toi avec ton compte de la classe pour accéder au site.</p><div class="card" id="gb">';
     if (ST === "load") g += "Chargement…"; else if (ST === "err") g += '<p class="msg ko">' + E(notice || "Impossible de joindre le serveur.") + '</p><button class="qgo" onclick="location.reload()">Réessayer</button>';
     gate.innerHTML = g + "</div></div>";
     if (ST === "out") { if (AR.on) { $("gb").innerHTML = '<button class="qgo alt" id="gres">🔐 Accès réservé</button>'; $("gres").onclick = function () { authUI($("gb")); [].forEach.call($("gb").querySelectorAll("button"), function (b) { if (b.textContent.trim() === "Inscription") b.hidden = true; }); }; } else authUI($("gb")); }
@@ -481,7 +499,7 @@ function shrink(file) {
 /* Fiche d'un camarade (ouverte en touchant une ligne de « La classe ») */
 window.openProfil = function (n) {
   if (MUST && !allowed()) return;
-  var r = null; for (var i = 0; i < ROWS.length; i++) if (ROWS[i].n === n) { r = ROWS[i]; break; } if (!r) return;
+  var r = null; var RA = window.ROWS_ALL || ROWS; for (var i = 0; i < RA.length; i++) if (RA[i].n === n) { r = RA[i]; break; } if (!r) return;
   var me = n === ME, pr = getPr(n), p = nm(n);
   var pic = me ? window.AD : pr.photo, link = me ? FB : (typeof pr.facebook === "string" && /^https?:\/\//.test(pr.facebook) ? pr.facebook : "");
   var mine = !isAdmin && !!prof && myKey() === n;
@@ -846,7 +864,7 @@ function acEndView() {
 }
 
 function acLoadBoard() {
-  return db.collection("progres").get().then(function (q) { var L = []; q.forEach(function (s) { var d = s.data(); d.id = s.id; if (+s.id < 900) L.push(d); }); AC.bl = false; AC.board = { list: L, at: Date.now() }; if (onAc() && AC.page === "board") acBoardView(); })
+  return db.collection("progres").get().then(function (q) { var L = []; q.forEach(function (s) { var d = s.data(); d.id = s.id; if (!(+s.id >= 900 && +s.id < 1000)) L.push(d); }); AC.bl = false; AC.board = { list: L, at: Date.now() }; if (onAc() && AC.page === "board") acBoardView(); })
     .catch(function (e) { AC.bl = false; AC.board = { list: [], err: fr(e), at: Date.now() }; if (onAc() && AC.page === "board") acBoardView(); });
 }
 function acBoardView() {
@@ -932,16 +950,16 @@ function loadAdmin() {
 function drawAdmin() {
   var y = window.scrollY, b = $("v-admin"), U = Object.keys(AD.users).map(function (k) { return AD.users[k]; });
   var cnt = { actif: 0, attente: 0, suspendu: 0, banni: 0, refuse: 0 }, g1 = 0, g2 = 0;
-  U.forEach(function (u) { cnt[eff(u)] = (cnt[eff(u)] || 0) + 1; if (u.num <= G1) g1++; else g2++; });
+  U.forEach(function (u) { cnt[eff(u)] = (cnt[eff(u)] || 0) + 1; if (FILINFO(u.num).fil === window.FILCUR) { if (FILINFO(u.num).g === 1) g1++; else g2++; } });
   var t0 = new Date(); t0.setHours(0, 0, 0, 0);
   var vis7 = AD.vis.filter(function (v) { return ms(v.derniere) >= Date.now() - 7 * 864e5; }).length;
   var today = AD.days[AD.days.length - 1].n, max = Math.max.apply(null, AD.days.map(function (x) { return x.n; }).concat([1]));
-  var pct = ROWS.length ? Math.round(U.length / ROWS.length * 100) : 0;
+  var UC = U.filter(function (u) { return FILINFO(u.num).fil === window.FILCUR; }); var pct = ROWS.length ? Math.round(UC.length / ROWS.length * 100) : 0;
   function card(v, l) { return '<div class="sc"><b>' + v + "</b><span>" + l + "</span></div>"; }
   var h = '<div class="rt"><h2 style="margin:8px 0 6px">Espace admin</h2><button id="rf">↻ Actualiser</button></div><p class="sub">Dernière mise à jour : ' + new Date(AD.t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + "</p>" +
     '<div class="sg">' + card(AD.glob, "visites au total") + card(today, "visites aujourd’hui") + card(AD.vis.length, "visiteurs uniques") + card(vis7, "visiteurs actifs (7 j)") +
     card(U.length, "comptes inscrits") + card(cnt.attente, "en attente") + card(cnt.suspendu, "suspendus") + card(cnt.banni, "bannis") + "</div>" +
-    '<div class="card" style="margin-bottom:14px"><b>Inscriptions</b> <span class="sub" style="margin:0">· ' + U.length + " sur " + ROWS.length + " élèves (" + pct + " %)</span><div class=\"pgb\"><i style=\"width:" + pct + '%"></i></div><p class="sub" style="margin:8px 0 0;font-size:13px">Groupe 1 : ' + g1 + " inscrits · Groupe 2 : " + g2 + " inscrits · " + cnt.actif + " actifs</p></div>" +
+    '<div class="card" style="margin-bottom:14px"><b>Inscriptions</b> <span class="sub" style="margin:0">· ' + UC.length + " sur " + ROWS.length + " élèves (" + pct + " %)</span><div class=\"pgb\"><i style=\"width:" + pct + '%"></i></div><p class="sub" style="margin:8px 0 0;font-size:13px">Groupe 1 : ' + g1 + " inscrits · Groupe 2 : " + g2 + " inscrits · " + cnt.actif + " actifs</p></div>" +
     '<div class="card" style="margin-bottom:14px"><b>Visites · 14 derniers jours</b><div class="ch">' +
     AD.days.map(function (x) { return "<div>" + (x.n ? "<b>" + x.n + "</b>" : "") + '<i style="height:' + Math.round(x.n / max * 100) + '%"></i>' + x.d.getDate() + "</div>"; }).join("") + "</div></div>" +
     '<h3 style="margin:18px 2px 0">Comptes</h3><div class="seg" id="af">' + [["all", "Tous", U.length], ["actif", "Actifs", cnt.actif], ["attente", "Attente", cnt.attente], ["suspendu", "Suspendus", cnt.suspendu], ["banni", "Bannis", cnt.banni], ["refuse", "Refusés", cnt.refuse]].map(function (x) { return '<button data-f="' + x[0] + '"' + (AD.f === x[0] ? ' class="on"' : "") + ">" + x[1] + "<small>" + x[2] + "</small></button>"; }).join("") + "</div>" +
@@ -1035,7 +1053,7 @@ function nwCard(a) {
     if (n > 0) c += " · dans " + n + " jour" + (n > 1 ? "s" : ""); else if (n === 0) c += " · Aujourd’hui";
   }
   var mine = isAdmin || (prof && String(a.num) === String(prof.id));
-  return '<div class="card" data-id="' + E(a.id) + '"><span class="chip">' + E(c) + '</span><span class="chip">' + (+a.num === 0 ? "Admin" : +a.num >= 900 ? "Prof" : "Délégué") + '</span><b style="display:block">' + E(a.titre) + '</b><span style="display:block;white-space:pre-wrap;overflow-wrap:anywhere">' + E(a.texte) + '</span>' +
+  return '<div class="card" data-id="' + E(a.id) + '"><span class="chip">' + E(c) + '</span><span class="chip">' + (+a.num === 0 ? "Admin" : (+a.num >= 900 && +a.num < 1000) ? "Prof" : "Délégué") + '</span><b style="display:block">' + E(a.titre) + '</b><span style="display:block;white-space:pre-wrap;overflow-wrap:anywhere">' + E(a.texte) + '</span>' +
     (a.auteur ? "<small>— " + E(a.auteur) + "</small>" : "") + (mine ? '<button class="nwdel" type="button" data-a="nwd">Supprimer</button>' : "") + "</div>";
 }
 function drawNews() { var z = $("nwl"); if (z) z.innerHTML = NW.list.map(nwCard).join(""); }
