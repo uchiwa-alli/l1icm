@@ -1,6 +1,6 @@
 /* Service worker · L1 · mode hors ligne · © 2026 Alli · ALLI.DEV */
-var V = "v2", SHELL = "l1-shell-" + V, COURS = "l1-cours-" + V;
-var FILES = ["./", "index.html", "ui.css?v=4", "manifest.json", "icon-192.png", "icon-512.png", "infos.js?v=3", "eleves.js", "quiz.js?v=2", "quiz-iob.js?v=1", "eleves-aes.js?v=1", "eleves-info.js?v=1", "edt-filieres.js?v=1", "filieres.js?v=1", "acces.js?v=1", "presentation.js?v=1", "academie.js?v=5", "firebase-config.js", "profs.js", "comptes.js?v=10", "pages-contenu.js?v=3", "social.js?v=8", "nouveautes.js?v=2", "offline.js?v=1"];
+var V = "v4", SHELL = "l1-shell-" + V, COURS = "l1-cours-v1";   /* COURS ne change jamais : offline.js y range les leçons PDF téléchargées */
+var FILES = ["./", "index.html", "ui.css?v=4", "manifest.json", "icon-192.png", "icon-512.png", "infos.js?v=3", "eleves.js", "quiz.js?v=2", "quiz-iob.js?v=1", "eleves-aes.js?v=1", "eleves-info.js?v=1", "edt-filieres.js?v=2", "filieres.js?v=2", "acces.js?v=1", "presentation.js?v=2", "academie.js?v=5", "firebase-config.js", "profs.js", "comptes.js?v=12", "pages-contenu.js?v=3", "social.js?v=9", "nouveautes.js?v=2", "offline.js?v=1"];
 var CDN = ["https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js", "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js", "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(SHELL).then(function (c) {
@@ -19,13 +19,15 @@ function swr(req, name) {
     });
   });
 }
+/* Cherche dans le cache à l'identique, puis sans « ?v=… » (évite une page cassée hors ligne si le numéro de version a changé) */
+function find(c, req) { return c.match(req).then(function (h) { return h || c.match(req, { ignoreSearch: true }); }); }
 /* Réseau d'abord (les mises à jour arrivent tout de suite), cache en secours si hors ligne ou réseau trop lent. */
 function netFirst(req) {
   return caches.open(SHELL).then(function (c) {
     return new Promise(function (ok) {
-      var done = false, t = setTimeout(function () { c.match(req).then(function (h) { if (h && !done) { done = true; ok(h); } }); }, 4000);
-      fetch(req).then(function (r) { if (r && r.ok) c.put(req, r.clone()); if (!done) { done = true; clearTimeout(t); ok(r); } })
-        .catch(function () { clearTimeout(t); c.match(req).then(function (h) { if (!done) { done = true; ok(h || Response.error()); } }); });
+      var done = false, t = setTimeout(function () { find(c, req).then(function (h) { if (h && !done) { done = true; ok(h); } }); }, 4000);
+      fetch(req, { cache: "no-cache" }).then(function (r) { if (r && r.ok) c.put(req, r.clone()); if (!done) { done = true; clearTimeout(t); ok(r); } })
+        .catch(function () { clearTimeout(t); find(c, req).then(function (h) { if (!done) { done = true; ok(h || Response.error()); } }); });
     });
   });
 }

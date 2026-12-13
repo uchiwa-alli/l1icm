@@ -23,8 +23,8 @@ function me() {
   return { num: n, nom: L.prof.nom, appel: S.appel || "", adm: ADMIN_NUMS.indexOf(n) > -1 };
 }
 var ADMIN_NUMS = [194]; /* compte élève de l’admin (RALAIARISOA Jems Alli Figaël) : même numéro que estChef() dans firestore.rules */
-var DELEG = [55, 290]; /* mêmes numéros que dans firestore.rules (estDelegue) */
-function role(num) { return num === 0 ? "Admin" : num >= 900 ? "Prof" : ""; }
+var DELEG = [55, 290, 10042, 10043, 10143, 20089, 20148, 21029]; /* mêmes numéros que dans firestore.rules (estDelegue) et index.html */
+function role(num) { return num === 0 ? "Admin" : num >= 900 && num < 1000 ? "Prof" : ""; }
 function tm(p) { return ms(p.creeLe) || Date.now(); }
 function fmt(ts) {
   var m = ms(ts); if (!m) return "à l’instant";
@@ -249,7 +249,7 @@ function bdg(num, nom, badge) {
   if (PG().some(function (x) { return x.nom === nom; })) return ' <span class="sx-tag p">Page officielle</span>';
   if (num === 0 || badge === "admin" || ADMIN_NUMS.indexOf(num) > -1) return " " + VER + ' <span class="sx-tag a">Admin</span>';
   if (DELEG.indexOf(num) > -1) return ' <span class="sx-tag d">Délégué(e)</span>';
-  if (num >= 900) return ' <span class="sx-tag p">Prof</span>';
+  if (num >= 900 && num < 1000) return ' <span class="sx-tag p">Prof</span>';
   return "";
 }
 function bots() {
@@ -576,7 +576,7 @@ function openProfile(nom, num, appel) {
   var d = L.pub[nom] || {}, m = me(), mine = num === m.num && !L.admin, shownName = mine ? (m.appel || nom) : (appel || nom);
   var fb = typeof d.facebook === "string" && /^https:\/\//.test(d.facebook) ? d.facebook : "";
   var sc = screen("sx-pf", '<div class="sx-pvh"><button data-pf="x" aria-label="Retour">←</button><b>Profil</b></div><div class="sx-pvb"><div class="sx-cover"></div><div class="sx-pfh"><div class="sx-pfa">' + fill(avatar(nom, num), 44) + "</div><h2>" + E(shownName) + bdg(num, nom, "") + '</h2>' +
-    (shownName !== nom ? "<small>" + E(nom) + "</small>" : "") + '<div class="sx-pfm">' + (num >= 900 ? "Enseignant(e)" : "Étudiant(e) · L1 ICM · n° " + num) + (d.relation && REL[d.relation] ? " · " + REL[d.relation] : "") + "</div>" +
+    (shownName !== nom ? "<small>" + E(nom) + "</small>" : "") + '<div class="sx-pfm">' + (num >= 900 && num < 1000 ? "Enseignant(e)" : "Étudiant(e) · L1 " + (num >= 10000 && window.FILINFO ? FILINFO(num).nom + " · n° " + FILINFO(num).n : "ICM · n° " + num)) + (d.relation && REL[d.relation] ? " · " + REL[d.relation] : "") + "</div>" +
     (d.bio ? '<p class="sx-pfb">' + E(d.bio) + "</p>" : '<p class="sx-pfb vide">' + (mine ? "Tu n’as pas encore écrit de bio." : "Pas encore de bio.") + "</p>") +
     '<div class="sx-pfx">' + (fb ? '<a class="sx-pdf" href="' + E(fb) + '" target="_blank" rel="noopener noreferrer">Voir sur Facebook</a>' : "") + (mine ? '<button class="sx-pdf" data-pf="edit" style="border:0">✏️ Modifier mon profil</button>' : "") + '</div></div><div class="sx-ch" style="padding:0 4px">Publications</div><div id="sx-pfl"><div class="sx-skel"></div></div></div>');
   var ov = sc.el;

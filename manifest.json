@@ -1,7 +1,7 @@
 {
-  "name": "L1 ICM · EMIT Fianarantsoa",
-  "short_name": "L1 ICM",
-  "description": "Emploi du temps, annonces, leçons PDF et communauté de la classe L1 ICM.",
+  "name": "L1 EMIT · Fianarantsoa",
+  "short_name": "L1 EMIT",
+  "description": "Emploi du temps, annonces, leçons PDF et communauté de ta classe L1 EMIT (ICM, AES, DA2I).",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

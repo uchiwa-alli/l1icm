@@ -174,15 +174,23 @@ window.go = function (v) {
   if (v === "appel" && !canPost()) { location.hash = "home"; return; }
   if (v !== "acad" && AC && AC.run && AC.page === "run") acAbort();
   _go(v);
-  if (v === "cls") loadProfils();
-  if (v === "conf") { viewConf(); try { localStorage.setItem("l1icm_cf_vu", "1"); } catch (e) {} tConf.querySelector("em").hidden = true; }
-  if (v === "acad") viewAcad();
-  if (v === "sondages") viewSond();
-  if (v === "news") viewNews();
-  if (v === "les") viewLes();
-  if (v === "appel") viewAppel();
-  if (v === "compte") viewCompte();
-  if (v === "admin") loadAdmin();
+  /* Si une page plante, on affiche l'erreur dans la page (au lieu d'un écran vide) avec un bouton pour réessayer */
+  function safe(fn) {
+    try { fn(); } catch (e) {
+      var sec = $("v-" + v);
+      if (sec) sec.innerHTML = "<h2>" + E(title[v] || "") + '</h2><div class="card"><p class="msg ko">Cette page n’a pas pu s’afficher : ' + E((e && e.message) || e) + '</p><button class="qgo" onclick="location.reload()">Réessayer</button></div>';
+      try { console.error(e); } catch (x) {}
+    }
+  }
+  if (v === "cls") safe(loadProfils);
+  if (v === "conf") { safe(viewConf); try { localStorage.setItem("l1icm_cf_vu", "1"); } catch (e) {} tConf.querySelector("em").hidden = true; }
+  if (v === "acad") safe(viewAcad);
+  if (v === "sondages") safe(viewSond);
+  if (v === "news") safe(viewNews);
+  if (v === "les") safe(viewLes);
+  if (v === "appel") safe(viewAppel);
+  if (v === "compte") safe(viewCompte);
+  if (v === "admin") safe(loadAdmin);
 };
 
 /* ---------- Firebase ---------- */
@@ -246,7 +254,7 @@ function onAuth(u) {
   return db.doc("admins/" + u.uid).get().then(function (a) {
     if (tok !== seq) return;
     if (a.exists) { isAdmin = true; ST = "in"; render(); return; }
-    var m = (u.email || "").toLowerCase().match(/^(\d{1,3})@(.+)$/);
+    var m = (u.email || "").toLowerCase().match(/^(\d{1,5})@(.+)$/);
     if (!m || m[2] !== DOM) { notice = "Ce compte n’est pas autorisé sur ce site."; return auth.signOut(); }
     return watch(m[1], tok);
   }).catch(function (e) { if (tok !== seq) return; ST = "err"; notice = fr(e); render(); });

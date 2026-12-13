@@ -11,7 +11,7 @@
   var FIL = {
     icm: { nom: "ICM", base: 0, g: ["Groupe 1", "Groupe 2"] },
     aes: { nom: "AES", base: 10000, g: ["Groupe A", "Groupe B"], data: window.ELEVES_AES || [] },
-    info: { nom: "Informatique", base: 20000, g: ["Groupe A", "Groupe B"], data: window.ELEVES_INFO || [] }
+    info: { nom: "DA2I", base: 20000, g: ["Groupe A", "Groupe B"], data: window.ELEVES_INFO || [] }
   };
   function mk(fid) {
     var F = FIL[fid], out = [];
@@ -23,10 +23,10 @@
     return out;
   }
   window.ROWS_ALL = ICM.concat(mk("aes"), mk("info"));
-  window.FOPT = function () { return '<option value="icm">ICM</option><option value="aes">AES</option><option value="info">Informatique</option>'; };
+  window.FOPT = function () { return '<option value="icm">ICM</option><option value="aes">AES</option><option value="info">DA2I</option>'; };
   window.FILINFO = function (n) {
     n = +n; var b;
-    if (n >= 20000) { b = n >= 21000; return { fil: "info", nom: "Informatique", n: n - (b ? 21000 : 20000), gl: b ? "B" : "A", g: b ? 2 : 1 }; }
+    if (n >= 20000) { b = n >= 21000; return { fil: "info", nom: "DA2I", n: n - (b ? 21000 : 20000), gl: b ? "B" : "A", g: b ? 2 : 1 }; }
     if (n >= 10000) { b = n >= 11000; return { fil: "aes", nom: "AES", n: n - (b ? 11000 : 10000), gl: b ? "B" : "A", g: b ? 2 : 1 }; }
     var g = n <= G1_0 ? 1 : 2; return { fil: "icm", nom: "ICM", n: n, gl: g, g: g };
   };

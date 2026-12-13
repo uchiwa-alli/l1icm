@@ -52,7 +52,7 @@ var EDT_FILIERES = {
 
   /* ---------- L1 INFORMATIQUE · Parcours DA2I ---------- */
   info: {
-    nom: "L1 Informatique (DA2I)",
+    nom: "L1 DA2I",
     groupes: {
       A: {
         niveau: "L1 A", salle: "B 103", affiche: "2026-11-24",

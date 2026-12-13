@@ -266,7 +266,10 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="L1 EMIT">
-<script>if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+<script>if("serviceWorker"in navigator){var hadCtl=!!navigator.serviceWorker.controller;
+/* Appli installée : vérifie les mises à jour à chaque ouverture / retour au premier plan, et propose d'actualiser quand une nouvelle version est prête */
+navigator.serviceWorker.addEventListener("controllerchange",function(){if(!hadCtl){hadCtl=true;return}if(document.getElementById("updbn"))return;var b=document.createElement("button");b.id="updbn";b.type="button";b.textContent="🔄 Nouvelle version disponible · Appuie pour actualiser";b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:3500;background:#123B70;color:#fff;border:0;border-radius:99px;padding:11px 16px;font:700 13px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:92vw";b.onclick=function(){location.reload()};document.body.appendChild(b)});
+window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").then(function(r){r.update().catch(function(){});document.addEventListener("visibilitychange",function(){if(!document.hidden)r.update().catch(function(){})})}).catch(function(){})})}</script>
 <script>try{var t=localStorage.getItem("l1icm_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style id="planning2">
 /* ===== Planning v2 : agenda par jour, lisible sur téléphone ===== */
@@ -454,7 +457,7 @@ setTimeout(function(){var g=document.getElementById("gate");
 <div id="intro">
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <div style="position:relative"><span class="ln l1" id="t1"></span><span class="ln icm" id="t2"></span></div>
-<p class="tag">ICM · AES · Informatique · EMIT Fianarantsoa</p>
+<p class="tag">ICM · AES · DA2I · EMIT Fianarantsoa</p>
 <button id="enter">Entrer</button>
 <div class="sig" aria-label="Signature d’Alli"><b>Alli</b><small>ALLI.DEV</small></div>
 </div>
@@ -823,12 +826,12 @@ qHero();route();
  window.addEventListener("hashchange",mark);mark();
 })();
 </script>
-<script src="eleves-aes.js?v=1"></script><script src="eleves-info.js?v=1"></script><script src="edt-filieres.js?v=1"></script><script src="filieres.js?v=1"></script><script src="acces.js?v=1"></script><script src="presentation.js?v=1"></script>
+<script src="eleves-aes.js?v=1"></script><script src="eleves-info.js?v=1"></script><script src="edt-filieres.js?v=2"></script><script src="filieres.js?v=2"></script><script src="acces.js?v=1"></script><script src="presentation.js?v=2"></script>
 <script src="academie.js?v=5"></script> <script src="firebase-config.js"></script>
 <script src="profs.js"></script>
-<script src="comptes.js?v=10"></script>
+<script src="comptes.js?v=12"></script>
 <script src="pages-contenu.js?v=3"></script>
-<script src="social.js?v=8"></script>
+<script src="social.js?v=9"></script>
 <script src="nouveautes.js?v=2"></script>
 <script>
 (function(){
