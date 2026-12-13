@@ -31,7 +31,7 @@ function offTry() {
     user = user || { uid: "offline" }; ST = "in"; notice = ""; render(); return true;
   } catch (e) { return false; }
 }
-window.addEventListener("online", function () { if (prof && prof.offline) location.reload(); });
+window.addEventListener("online", function () { if (!prof) return; if (prof.offline && !(AC.run && AC.page === "run")) location.reload(); else acSync(); });
 var CLCSS = ".cl{position:relative;overflow:hidden;border-radius:26px;padding:22px 20px 18px;color:#fff;background:linear-gradient(160deg,#0b2447,#123B70 50%,#1877F2);text-align:left;box-shadow:0 14px 40px rgba(18,59,112,.35)}.cl>*{position:relative;z-index:1}.cl i.p{position:absolute;z-index:0;border-radius:50%;background:rgba(255,255,255,.12);animation:clf 9s ease-in-out infinite}@keyframes clf{50%{transform:translateY(-26px) scale(1.15)}}.cl .ic{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:36px;background:rgba(255,255,255,.14);margin-bottom:14px;animation:clb 3.2s ease-in-out infinite}.cl .ic:after{content:\"\";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(255,255,255,.35);animation:clr 2.4s ease-out infinite}@keyframes clb{50%{transform:translateY(-6px)}}@keyframes clr{from{transform:scale(.8);opacity:.9}to{transform:scale(1.35);opacity:0}}.cl h2{margin:0 0 10px;font-size:27px;line-height:1.15;color:#fff}.cl p{margin:0 0 10px;line-height:1.5;opacity:.95;color:#fff}.cl .a{opacity:0;animation:clu .7s ease forwards}@keyframes clu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}.cl .st{margin:16px 0 8px}.cl .s{display:flex;gap:12px;position:relative;padding-bottom:14px}.cl .s:not(:last-child):before{content:\"\";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:rgba(255,255,255,.25)}.cl .s.ok:not(:last-child):before{background:#2fbf9b}.cl .d{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:rgba(255,255,255,.2)}.cl .s.ok .d{background:#2fbf9b}.cl .s.cur .d{background:#fff;color:#123B70;animation:clp 1.6s infinite}@keyframes clp{0%{box-shadow:0 0 0 0 rgba(255,255,255,.6)}100%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}.cl .s.nx{opacity:.6}.cl small{opacity:.85;font-weight:400;font-size:13px}.cl .sg{font-size:13px;opacity:.75;margin-top:8px}.cl .ct{display:block;text-align:center;background:#fff;color:#123B70;font-weight:800;border-radius:14px;padding:13px;margin-top:12px;text-decoration:none}@media(prefers-reduced-motion:reduce){.cl *{animation:none!important}.cl .a{opacity:1}}";
 function closedHTML() {
   var d = 0, nx = function () { d += 0.18; return ' style="animation-delay:' + d.toFixed(2) + 's"'; }, cur = AR.etape == null ? 1 : AR.etape;
@@ -257,14 +257,14 @@ function onAuth(u) {
     var m = (u.email || "").toLowerCase().match(/^(\d{1,5})@(.+)$/);
     if (!m || m[2] !== DOM) { notice = "Ce compte n’est pas autorisé sur ce site."; return auth.signOut(); }
     return watch(m[1], tok);
-  }).catch(function (e) { if (tok !== seq) return; ST = "err"; notice = fr(e); render(); });
+  }).catch(function (e) { if (tok !== seq) return; if (/unavailable|offline|network/i.test((e && (e.code + " " + e.message)) || "") && offTry()) return; ST = "err"; notice = fr(e); render(); });
 }
 function watch(num, tok) {                       /* suit le profil en direct : une suspension ou un bannissement s'applique tout de suite */
   return new Promise(function (resolve) {
     var firstSnap = true;
     unsub = db.doc("users/" + num).onSnapshot(function (s) {
       if (tok !== seq) { resolve(); return; }
-      if (!s.exists && s.metadata && s.metadata.fromCache) { ST = "err"; notice = "Pas de connexion internet. Réessaie."; render(); resolve(); return; }
+      if (!s.exists && s.metadata && s.metadata.fromCache) { if (offTry()) { resolve(); return; } ST = "err"; notice = "Pas de connexion internet. Réessaie."; render(); resolve(); return; }
       if (!s.exists) { stopWatch(); notice = "Ce compte n’existe plus. Inscris-toi à nouveau ou contacte l’admin."; auth.signOut(); resolve(); return; }
       prof = s.data(); prof.id = num; ST = "in";
       if (firstSnap) { firstSnap = false; bump(num); }
@@ -769,22 +769,54 @@ function acSnap() { var s = acSt(); return { lvl: lvl(s.xp), bd: acBadges(s).fil
 function onAc() { return $("v-acad").classList.contains("on"); }
 function acBanner() { var s = acSt(), li = lvl(s.xp), se = serieNow(s); if (!isAdmin && AC.doc) tAc.querySelector("small").textContent = LVL[li][1] + " " + LVL[li][0] + " · " + s.xp + " XP" + (se ? " · 🔥 " + se + " j" : ""); }
 
+/* Hors ligne : les points sont gardés sur le téléphone (file d'attente), puis envoyés au classement dès qu'il y a du réseau. */
+function lsGet(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function acKey(n) { return "l1icm_prog_" + n + "_" + prof.id; }
+function lundiDe(t) { var p = t.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dstr(d); }
+function acApply(doc, op) {
+  var d = doc || {}, t = op.t, sem = lundiDe(t), neuf = !d.dernier || t > d.dernier;
+  var serie = neuf ? (d.dernier === addj(t, -1) ? d.serie || 0 : 0) + 1 : d.serie || 0, tot = op.g + (neuf ? 20 : 0);
+  var ch = Object.assign({}, d.ch), xj = Object.assign({}, d.xj), lim = addj(dstr(), -13);
+  if (op.u) ch[op.u.id] = Math.max(ch[op.u.id] || 0, op.u.pct);
+  xj[t] = (xj[t] || 0) + tot; Object.keys(xj).forEach(function (k) { if (k < lim) delete xj[k]; });
+  var plusRecent = !d.sem || sem > d.sem;
+  return { num: +prof.id, nom: prof.nom, xp: (d.xp || 0) + tot, serie: serie, dernier: neuf ? t : d.dernier, sem: plusRecent ? sem : d.sem,
+    xpSem: plusRecent ? tot : (d.xpSem || 0) + (sem === d.sem ? tot : 0), ch: ch, xj: xj };
+}
+function acView() { return lsGet(acKey("file"), []).reduce(acApply, lsGet(acKey("base"), null)); }
+function acSync() {
+  if (!db || !prof || isAdmin || !allowed() || !acOn() || !navigator.onLine) return Promise.resolve();
+  AC.chain = (AC.chain || Promise.resolve()).catch(function () {}).then(function () {
+    var file = lsGet(acKey("file"), []), n = file.length, ref = db.doc("progres/" + prof.id), kb = acKey("base"), kf = acKey("file"), tk = seq;
+    var lire = n ? db.runTransaction(function (tx) {
+      return tx.get(ref).then(function (s) {
+        var d = file.reduce(acApply, s.exists ? s.data() : null);
+        tx.set(ref, Object.assign({}, d, { maj: firebase.firestore.FieldValue.serverTimestamp() })); return d;
+      });
+    }) : ref.get({ source: "server" }).then(function (s) { return s.exists ? s.data() : null; });
+    return lire.then(function (d) {
+      if (d) { delete d.maj; lsSet(kb, d); }
+      if (n) { lsSet(kf, lsGet(kf, []).slice(n)); AC.board = null; }
+      if (tk !== seq) return;
+      AC.doc = acView(); acBanner();
+      if (onAc() && (AC.page === "hub" || (n && AC.page === "board"))) acDraw();
+    });
+  }).catch(function () {});   /* pas de réseau : on réessaiera */
+  return AC.chain;
+}
+setInterval(function () { if (prof && lsGet(acKey("file"), []).length) acSync(); }, 60000);
 function acLoad() {
   if (!db || !allowed() || !acOn()) return Promise.resolve();
   if (isAdmin) { AC.st = 2; return Promise.resolve(); }
-  AC.st = 1; var tk = seq;
-  return db.doc("progres/" + prof.id).get().then(function (s) { if (tk !== seq) return; AC.doc = s.exists ? s.data() : null; AC.st = 2; acBanner(); if (onAc() && AC.page === "hub") acDraw(); })
-    .catch(function (e) { if (tk !== seq) return; AC.st = 3; AC.err = fr(e); if (onAc() && AC.page === "hub") acDraw(); });
+  AC.doc = acView(); AC.st = 2; acBanner(); if (onAc() && AC.page === "hub") acDraw();
+  return acSync();
 }
 function acSave(gain, upd) {
-  AC.chain = (AC.chain || Promise.resolve()).catch(function () {}).then(function () {
-    var s = acSt(), t = dstr(), first = s.dernier !== t, serie = first ? (s.dernier === hier() ? s.serie : 0) + 1 : s.serie, tot = gain + (first ? 20 : 0), ch = Object.assign({}, s.ch);
-    if (upd) ch[upd.id] = Math.max(ch[upd.id] || 0, upd.pct);
-    var xj = Object.assign({}, s.xj), lim = addj(t, -13); Object.keys(xj).forEach(function (k) { if (k < lim) delete xj[k]; }); xj[t] = (xj[t] || 0) + tot;   /* XP gagnés par jour (14 derniers jours) */
-    var n = { num: +prof.id, nom: prof.nom, xp: s.xp + tot, serie: serie, dernier: t, sem: lundi(), xpSem: (s.sem === lundi() ? s.xpSem : 0) + tot, ch: ch, xj: xj, maj: firebase.firestore.FieldValue.serverTimestamp() };
-    return db.doc("progres/" + prof.id).set(n).then(function () { n.maj = null; AC.doc = n; acBanner(); return tot; });
-  });
-  return AC.chain;
+  var avant = acSt(), file = lsGet(acKey("file"), []);
+  file.push({ g: gain, u: upd || null, t: dstr() }); lsSet(acKey("file"), file);
+  AC.doc = acView(); acBanner(); acSync();
+  return Promise.resolve(acSt().xp - avant.xp);
 }
 
 function viewAcad() {
@@ -872,8 +904,8 @@ function acEndView() {
 }
 
 function acLoadBoard() {
-  return db.collection("progres").get().then(function (q) { var L = []; q.forEach(function (s) { var d = s.data(); d.id = s.id; if (!(+s.id >= 900 && +s.id < 1000)) L.push(d); }); AC.bl = false; AC.board = { list: L, at: Date.now() }; if (onAc() && AC.page === "board") acBoardView(); })
-    .catch(function (e) { AC.bl = false; AC.board = { list: [], err: fr(e), at: Date.now() }; if (onAc() && AC.page === "board") acBoardView(); });
+  return db.collection("progres").get({ source: "server" }).then(function (q) { var L = []; q.forEach(function (s) { var d = s.data(); d.id = s.id; if (!(+s.id >= 900 && +s.id < 1000)) L.push(d); }); AC.bl = false; AC.board = { list: L, at: Date.now() }; lsSet("l1icm_board", L); if (onAc() && AC.page === "board") acBoardView(); })
+    .catch(function (e) { AC.bl = false; var vieux = lsGet("l1icm_board", null); AC.board = vieux ? { list: vieux, old: true, at: Date.now() } : { list: [], err: fr(e), at: Date.now() }; if (onAc() && AC.page === "board") acBoardView(); });
 }
 function acBoardView() {
   var z = $("acbody"); if (!z) return;
@@ -886,6 +918,8 @@ function acBoardView() {
     for (var j = 0; j < 7; j++) { var dj = addj(sem, j); h += '<button data-a="day" data-d="' + dj + '" class="' + (day === dj ? "on" : "") + '"' + (dj > tod ? " disabled" : "") + ">" + JN[j] + "<small>" + dj.slice(8) + "/" + dj.slice(5, 7) + "</small></button>"; }
     h += "</div>";
   }
+  if (B && B.old) h += '<p class="sub">Hors ligne : dernier classement enregistré.</p>';
+  if (B && lsGet(isAdmin ? "" : acKey("file"), []).length) h += '<p class="sub">Tes derniers points seront envoyés dès que tu auras du réseau.</p>';
   if (!B) h += '<p class="sub">Chargement…</p>';
   else if (B.err) h += '<p class="msg ko">' + E(B.err) + "</p>";
   else {
