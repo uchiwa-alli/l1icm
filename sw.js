@@ -1,5 +1,5 @@
 /* Service worker · L1 · mode hors ligne · © 2026 Alli · ALLI.DEV */
-var V = "v10", SHELL = "l1-shell-" + V, COURS = "l1-cours-v1";   /* COURS ne change jamais : offline.js y range les leçons PDF téléchargées */
+var V = "v11", SHELL = "l1-shell-" + V, COURS = "l1-cours-v1";   /* COURS ne change jamais : offline.js y range les leçons PDF téléchargées */
 var FILES = ["./", "nouveautes.js?v=4", "revision.js?v=2", "index.html", "ui.css?v=4", "manifest.json", "icon-192.png?v=3", "icon-512.png?v=3", "infos.js?v=3", "eleves.js", "quiz.js?v=2", "quiz-iob.js?v=1", "eleves-aes.js?v=1", "eleves-info.js?v=1", "edt-filieres.js?v=2", "filieres.js?v=2", "acces.js?v=2", "presentation.js?v=4", "academie.js?v=5", "firebase-config.js", "profs.js", "comptes.js?v=15", "pages-contenu.js?v=3", "social.js?v=10", "nouveautes.js?v=4", "offline.js?v=1"];
 var CDN = ["https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js", "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js", "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"];
 self.addEventListener("install", function (e) {
@@ -34,13 +34,14 @@ function netFirst(req) {
 self.addEventListener("fetch", function (e) {
   var r = e.request, u = new URL(r.url);
   if (r.method !== "GET") return;
+  /* Les leçons PDF : toujours servies depuis le cache en priorité (même quand c'est une navigation, ex. bouton « Lire ») */
+  if (u.origin === location.origin && /\/cours\//.test(u.pathname)) { e.respondWith(caches.open(COURS).then(function (c) { return c.match(r, { ignoreSearch: true }).then(function (h) { return h || fetch(r); }); })); return; }
   if (r.mode === "navigate") {
     e.respondWith(fetch(r).then(function (res) { var cp = res.clone(); caches.open(SHELL).then(function (c) { c.put("index.html", cp); }); return res; })
       .catch(function () { return caches.match("index.html").then(function (h) { return h || caches.match("./"); }); }));
     return;
   }
   if (u.origin === location.origin) {
-    if (/\/cours\//.test(u.pathname)) { e.respondWith(caches.open(COURS).then(function (c) { return c.match(r, { ignoreSearch: true }).then(function (h) { return h || fetch(r); }); })); return; }
     e.respondWith(netFirst(r)); return;
   }
   if (/(^|\.)gstatic\.com$|^fonts\.googleapis\.com$/.test(u.hostname)) e.respondWith(swr(r, SHELL));
