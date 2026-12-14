@@ -1,6 +1,6 @@
 /* Service worker · L1 · mode hors ligne · © 2026 Alli · ALLI.DEV */
-var V = "v6", SHELL = "l1-shell-" + V, COURS = "l1-cours-v1";   /* COURS ne change jamais : offline.js y range les leçons PDF téléchargées */
-var FILES = ["./", "index.html", "ui.css?v=4", "manifest.json", "icon-192.png?v=3", "icon-512.png?v=3", "infos.js?v=3", "eleves.js", "quiz.js?v=2", "quiz-iob.js?v=1", "eleves-aes.js?v=1", "eleves-info.js?v=1", "edt-filieres.js?v=2", "filieres.js?v=2", "acces.js?v=1", "presentation.js?v=3", "academie.js?v=5", "firebase-config.js", "profs.js", "comptes.js?v=13", "pages-contenu.js?v=3", "social.js?v=9", "nouveautes.js?v=2", "offline.js?v=1"];
+var V = "v8", SHELL = "l1-shell-" + V, COURS = "l1-cours-v1";   /* COURS ne change jamais : offline.js y range les leçons PDF téléchargées */
+var FILES = ["./", "nouveautes.js?v=2", "revision.js?v=1", "index.html", "ui.css?v=4", "manifest.json", "icon-192.png?v=3", "icon-512.png?v=3", "infos.js?v=3", "eleves.js", "quiz.js?v=2", "quiz-iob.js?v=1", "eleves-aes.js?v=1", "eleves-info.js?v=1", "edt-filieres.js?v=2", "filieres.js?v=2", "acces.js?v=1", "presentation.js?v=3", "academie.js?v=5", "firebase-config.js", "profs.js", "comptes.js?v=13", "pages-contenu.js?v=3", "social.js?v=9", "nouveautes.js?v=2", "offline.js?v=1"];
 var CDN = ["https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js", "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js", "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(SHELL).then(function (c) {

@@ -1,94 +1,91 @@
-/* ============================================================
-   L1 ICM · Animation « mise à jour » + visite guidée
-   S'affiche UNE fois par étudiant et par version (VERSION ci-dessous).
-   Pour la réafficher à tous après une future mise à jour : change VERSION
-   et ajoute des étapes dans STEPS. Chacun peut aussi la revoir depuis
-   le menu de son avatar (« Revoir les nouveautés »).
-   ============================================================ */
+/* Bloc-notes par matière (100 % hors ligne) + fenêtre « Nouveautés ». */
 (function () {
-"use strict";
-var VERSION = "2026-11-v2";
-var NEW = "✨ Nouveau", OLD = "📌 Déjà là";
-var STEPS = [
-  { sel: "#sbtn", ico: "🔍", tag: NEW, t: "Recherche", d: "Cherche une publication, un cours ou une matière. Les accents ne gênent pas." },
-  { sel: "#bell", ico: "🔔", tag: NEW, t: "Notifications", d: "Réactions, commentaires, annonces et nouveaux cours. Le chiffre rouge compte ce que tu n’as pas vu." },
-  { sel: "#sx-sto", ico: "⭕", tag: NEW, t: "Stories de 24 h", d: "Partage une petite actu en texte ou en photo. Elle disparaît après 24 heures. Les pages (Science, Robotique, Mes cours…) publient aussi leurs stories chaque jour." },
-  { sel: "#sx-comp", ico: "✍️", tag: NEW, t: "Publier dans la classe", d: "Écris une publication, pose une question ou ajoute une photo. Les délégués et l’admin peuvent aussi publier des annonces." },
-  { sel: "#sx-tabs", ico: "✨", tag: NEW, t: "Pour toi · Récents · 🔥", d: "« Pour toi » met en avant ce qui t’intéresse, « Récents » suit l’ordre du temps. Le 🔥 compte tes jours de visite d’affilée." },
-  { sel: ".sx-pages", ico: "📚", tag: NEW, t: "Pages à suivre", d: "Science, Robotique, Informatique, Management, Multimédia et « Mes cours » : des contenus éducatifs chaque heure. Touche une page pour la suivre." },
-  { sel: "#sx-feed .sx-post", ico: "💬", tag: NEW, t: "Réactions, commentaires, partage", d: "Appuie sur J’aime, ou sur ▴ pour choisir J’adore, Haha, Wow. Les badges montrent l’admin ✔, les délégués et les profs." },
-  { sel: "#acc", ico: "👤", tag: NEW, t: "Ton menu", d: "Mode sombre, alertes à régler, accès à ton profil, à l’admin si tu l’es, et ce tutoriel quand tu veux." },
-  { sel: ".hnext", ico: "⏰", tag: OLD, t: "Prochain cours", d: "Le prochain cours de ton groupe, avec l’heure, l’enseignant et la salle." },
-  { sel: ".qa", ico: "⚡", tag: OLD, t: "Raccourcis", d: "Quiz du jour, annonces officielles, leçons en PDF, planning et la classe, en un toucher." },
-  { sel: '#tabs [data-h="acad"]', ico: "🎓", tag: OLD, t: "Académie", d: "Révise par matière et par chapitre, gagne de l’XP, garde ta série et regarde le classement." },
-  { sel: '#tabs [data-h="edt"]', ico: "🗓️", tag: OLD, t: "Planning", d: "L’emploi du temps de la semaine, avec le jour actuel en surbrillance." },
-  { sel: '#tabs [data-h="cls"]', ico: "👥", tag: OLD, t: "Communauté", d: "La liste de la classe et les profils, les confessions anonymes et les sondages." },
-  { sel: '#tabs [data-h="compte"]', ico: "🙋", tag: OLD, t: "Profil", d: "Ta photo, ta bio, tes informations et ta déconnexion. L’admin garde la main sur les inscriptions." }
-];
-var $ = function (i) { return document.getElementById(i); };
-var busy = false, tries = 0;
-function key() { var L = window.L1; return "l1icm_maj_" + (L && L.prof && L.prof.num != null ? L.prof.num : "admin"); }
-function seen() { try { return localStorage.getItem(key()) === VERSION; } catch (e) { return true; } }
-function mark() { try { localStorage.setItem(key(), VERSION); } catch (e) {} }
-function el(h) { var d = document.createElement("div"); d.innerHTML = h; return d.firstChild; }
-
-/* ---- Écran d'ouverture animé ---- */
-function splash() {
-  var ov = el('<div class="nv-splash" role="dialog" aria-modal="true" aria-label="Mise à jour de L1 ICM">' +
-    '<div class="nv-spark" aria-hidden="true">' + new Array(14).join("<i></i>") + "</div>" +
-    '<div class="nv-logo">🎓</div><h2>Le site vient d’être mis à jour</h2><p>L1 ICM devient une vraie communauté d’étudiants.</p>' +
-    '<ul><li style="--i:0">📰 Un fil d’actualité avec stories</li><li style="--i:1">💬 Réactions et commentaires</li><li style="--i:2">📚 Du contenu tiré de tes cours</li><li style="--i:3">🔔 Notifications et mode sombre</li></ul>' +
-    '<button class="nv-go" id="nv-start">Voir les nouveautés (1 min)</button><button class="nv-skip" id="nv-later">Plus tard</button></div>');
-  document.body.appendChild(ov);
-  $("nv-later").onclick = function () { ov.remove(); mark(); busy = false; };
-  $("nv-start").onclick = function () { ov.remove(); tour(0); };
-}
-
-/* ---- Visite guidée avec projecteur sur la vraie page ---- */
-function tour(i) {
-  var list = STEPS.filter(function (s) { return document.querySelector(s.sel); });
-  if (!list.length) { mark(); busy = false; return; }
-  if (location.hash && location.hash !== "#home") location.hash = "home";
-  var hole = el('<div class="nv-hole"></div>'), tip = el('<div class="nv-tip" role="dialog" aria-live="polite"></div>');
-  document.body.appendChild(hole); document.body.appendChild(tip);
-  var n = i, target = null;
-  function end() { hole.remove(); tip.remove(); window.removeEventListener("resize", place); mark(); busy = false; }
-  function place() {
-    if (!target) return;
-    var r = target.getBoundingClientRect(), pad = 6, vw = innerWidth, vh = innerHeight;
-    hole.style.cssText = "left:" + (r.left - pad) + "px;top:" + (r.top - pad) + "px;width:" + (r.width + pad * 2) + "px;height:" + (r.height + pad * 2) + "px";
-    var th = tip.offsetHeight, below = vh - r.bottom > th + 24, y = below ? r.bottom + 14 : Math.max(10, r.top - th - 14);
-    if (r.height > vh * 0.5) y = vh - th - 90;
-    var w = Math.min(340, vw - 24), x = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), vw - w - 12);
-    tip.style.cssText = "width:" + w + "px;left:" + x + "px;top:" + y + "px";
+  "use strict";
+  var VERSION = "2026-12-14b";
+  function lire(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+  function ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function cle() { var o = lire("l1_offline", null); return "l1icm_notes_" + (o ? o.n : 0); }
+  function el(tag, attrs, enfants) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (k === "text") n.textContent = attrs[k]; else if (k.indexOf("on") === 0) n[k] = attrs[k]; else n.setAttribute(k, attrs[k]); });
+    (enfants || []).forEach(function (c) { n.appendChild(c); });
+    return n;
   }
-  function show() {
-    var s = list[n]; target = document.querySelector(s.sel);
-    var fixed = target.closest("#tabs,.bar"); if (!fixed) target.scrollIntoView({ block: "center", behavior: "smooth" });
-    var last = n === list.length - 1;
-    tip.innerHTML = '<small class="' + (s.tag === NEW ? "n" : "o") + '">' + s.tag + "</small><b>" + s.ico + " " + s.t + "</b><p>" + s.d + '</p><div class="nv-dots">' + list.map(function (_, k) { return "<i" + (k === n ? ' class="on"' : "") + "></i>"; }).join("") + '</div><div class="nv-row"><button id="nv-x">' + (last ? "" : "Passer") + '</button><button id="nv-n" class="nv-go">' + (last ? "Terminer 🎉" : "Suivant") + "</button></div>";
-    $("nv-x").onclick = end; $("nv-n").onclick = function () { if (last) { end(); toast(); } else { n++; show(); } };
-    tip.classList.remove("pop"); void tip.offsetWidth; tip.classList.add("pop");
-    setTimeout(place, fixed ? 30 : 450); setTimeout(place, fixed ? 120 : 800);
-  }
-  window.addEventListener("resize", place); show();
-}
-function toast() { var t = el('<div class="sx-toast">C’est parti ! Bonne découverte 🎉</div>'); document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2800); }
+  var matieres = (typeof ACADEMIE !== "undefined" ? ACADEMIE.matieres : []);
+  var NOMS = matieres.map(function (m) { return m.nom.split(" · ")[0]; }).concat("Autre");
+  var TAGS = ["", "À réviser", "Important", "Devoir"];
+  var css = el("style", { text:
+    "#nbtn{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;border:0;background:#1877F2;color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(0,0,0,.3);z-index:40}" +
+    "html.locked #nbtn{display:none}" +
+    ".nv{position:fixed;inset:0;z-index:60;background:var(--bg,#fff);color:var(--ink,inherit);overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(30px + env(safe-area-inset-bottom,0px))}" +
+    ".nv>div{max-width:620px;margin:auto}.nv h2{margin:6px 0 12px}" +
+    ".nv input,.nv select,.nv textarea,.nv button{font:inherit;color:inherit;background:var(--surface,#fff);border:1px solid var(--line,#ccc);border-radius:12px;padding:10px 12px}" +
+    ".nv input,.nv select,.nv textarea{width:100%;box-sizing:border-box;margin-bottom:8px}.nv textarea{min-height:45vh}" +
+    ".nv .r{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.nv .n{display:block;width:100%;text-align:left;margin-bottom:8px}.nv .n small{display:block;opacity:.65}" });
+  document.head.appendChild(css);
 
-/* ---- Déclenchement : après l'écran d'accueil, une fois par version ---- */
-function gone(i) {
-  if (!i || i.hidden || !document.body.contains(i)) return true;
-  var s = getComputedStyle(i); if (s.display === "none" || s.visibility === "hidden") return true;
-  return /circle\(0/.test(i.style.clipPath || "");
-}
-function wait() {
-  var L = window.L1; if (busy || !L || !L.ok) return;
-  if (seen()) return;
-  var intro = $("intro"), app = $("app");
-  var ready = $("sx-feed") && app && !app.hidden && gone(intro);
-  if (!ready) { if (++tries < 240) setTimeout(wait, 500); return; }
-  busy = true; setTimeout(splash, 600);
-}
-window.L1_TOUR = function () { busy = true; splash(); };
-window.addEventListener("l1:render", function () { tries = 0; setTimeout(wait, 800); });
+  var ecran = null;
+  function ouvrir() { if (!ecran) { ecran = el("div", { "class": "nv" }, [el("div")]); document.body.appendChild(ecran); } return ecran.firstChild; }
+  function fermer() { if (ecran) { ecran.remove(); ecran = null; } }
+  function bouton(t, f) { return el("button", { type: "button", text: t, onclick: f }); }
+  function choix(liste, val, vide) { var s = el("select", {}, liste.map(function (v) { return el("option", { value: v, text: v || vide }); })); s.value = val; return s; }
+
+  function liste(filtre, q) {
+    var z = ouvrir(), notes = lire(cle(), []), res = el("div"), rech = el("input", { placeholder: "🔎 Rechercher", value: q || "" });
+    var rub = choix([""].concat(NOMS), filtre || "", "Toutes les matières");
+    function maj() {
+      res.textContent = "";
+      var t = rech.value.toLowerCase(), L = notes.filter(function (n) { return (!rub.value || n.m === rub.value) && (n.titre + " " + n.texte + " " + n.tag).toLowerCase().indexOf(t) > -1; }).sort(function (a, b) { return b.maj - a.maj; });
+      L.forEach(function (n) { res.appendChild(el("button", { type: "button", "class": "n", onclick: function () { editer(n); } }, [el("b", { text: n.titre || "Sans titre" }), el("small", { text: n.m + (n.tag ? " · " + n.tag : "") })])); });
+      if (!L.length) res.appendChild(el("p", { text: "Aucune note pour le moment." }));
+    }
+    rech.oninput = rub.onchange = maj;
+    z.textContent = "";
+    z.append(el("h2", { text: "📝 Mon bloc-notes" }), el("div", { "class": "r" }, [bouton("← Fermer", fermer), bouton("＋ Nouvelle note", function () { editer({ id: Date.now(), m: rub.value || NOMS[0], titre: "", tag: "", texte: "", maj: Date.now() }); }), bouton("⬇️ Sauvegarder", exporter)]), rub, rech, res);
+    maj();
+  }
+  function editer(n) {
+    var z = ouvrir(), etat = el("p", { text: "Enregistrement automatique sur ce téléphone." });
+    var m = choix(NOMS, n.m, ""), tag = choix(TAGS, n.tag, "Sans étiquette"), titre = el("input", { placeholder: "Titre de la leçon", value: n.titre, list: "nchap" }), texte = el("textarea", { placeholder: "Écris ta note…" });
+    var chap = el("datalist", { id: "nchap" });
+    function chapitres() { chap.textContent = ""; matieres.forEach(function (x, i) { if (NOMS[i] === m.value) x.chapitres.forEach(function (c) { chap.appendChild(el("option", { value: c.titre })); }); }); }
+    texte.value = n.texte; chapitres();
+    function sauver() {
+      n.m = m.value; n.tag = tag.value; n.titre = titre.value; n.texte = texte.value; n.maj = Date.now();
+      var L = lire(cle(), []).filter(function (x) { return x.id !== n.id; });
+      if (n.titre || n.texte) L.push(n);
+      etat.textContent = ecrire(cle(), L) ? "✅ Enregistré" : "⚠️ Impossible d’enregistrer : mémoire pleine ou bloquée.";
+    }
+    titre.oninput = texte.oninput = tag.onchange = sauver; m.onchange = function () { chapitres(); sauver(); };
+    var sur = false, suppr = bouton("🗑️ Supprimer", function () {
+      if (!sur) { sur = true; suppr.textContent = "Confirmer la suppression ?"; return; }
+      ecrire(cle(), lire(cle(), []).filter(function (x) { return x.id !== n.id; })); liste();
+    });
+    z.textContent = "";
+    z.append(el("div", { "class": "r" }, [bouton("← Mes notes", function () { liste(); }), suppr]), m, titre, chap, tag, texte, etat);
+  }
+  function exporter() {
+    var txt = lire(cle(), []).map(function (n) { return "[" + n.m + "] " + n.titre + (n.tag ? " (" + n.tag + ")" : "") + "\n" + n.texte; }).join("\n\n----------\n\n");
+    var u = URL.createObjectURL(new Blob([txt], { type: "text/plain;charset=utf-8" })), a = el("a", { href: u, download: "mes-notes.txt" });
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+  }
+
+  function nouveautes() {
+    var z = ouvrir();
+    z.textContent = "";
+    z.append(el("h2", { text: "🎉 Nouveautés" }),
+      el("p", { text: "📶 L’Académie marche hors ligne : tes points partent au classement dès que la connexion revient." }),
+      el("p", { text: "📝 Nouveau bloc-notes par matière : touche le bouton 📝. Tes notes restent sur ton téléphone, pense à les sauvegarder." }),
+      el("p", { text: "🎓 Nouvel espace Réviser : flashcards, fiches, examens blancs, progression, dates d’examen, minuteur et aide IA." }),
+      bouton("C’est compris", function () { ecrire("l1icm_news", VERSION); fermer(); }));
+  }
+
+  document.body.appendChild(el("button", { id: "nbtn", type: "button", "aria-label": "Bloc-notes", text: "📝", onclick: function () { liste(); } }));
+  var racine = document.documentElement;
+  function verifier() {
+    if (racine.classList.contains("locked")) { fermer(); return; }
+    if (lire("l1icm_news", "") !== VERSION && !ecran) nouveautes();
+  }
+  new MutationObserver(verifier).observe(racine, { attributes: true, attributeFilter: ["class"] });
+  verifier();
 })();
