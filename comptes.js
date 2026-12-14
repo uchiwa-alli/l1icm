@@ -153,7 +153,7 @@ tConf.id = "cfban"; tConf.hidden = true; tConf.innerHTML = "<i>💌</i><span><b>
 tConf.onclick = function () { location.hash = "conf"; };
 $("qhero").parentNode.insertBefore(tConf, $("qhero"));
 var tAc = document.createElement("button");   /* bannière « Académie » */
-tAc.id = "acban"; tAc.hidden = true; tAc.innerHTML = "<i>🎓</i><span><b>Académie</b><small>Révise tes cours, gagne des XP, grimpe au classement</small></span>";
+tAc.id = "acban"; tAc.hidden = true; tAc.innerHTML = "<i>🎓</i><span><b>Académie</b><small>Gagne des XP et passe devant tes potes 😏</small></span>";
 tAc.onclick = function () { location.hash = "acad"; };
 $("qhero").parentNode.insertBefore(tAc, $("qhero"));
 function seenCf() { try { return !!localStorage.getItem("l1icm_cf_vu"); } catch (e) { return false; } }
@@ -313,7 +313,7 @@ function authUI(box, mode) {
       '<label>Mot de passe<input type="password" name="pw" autocomplete="current-password" required></label>' +
       '<button class="qgo" type="submit">Se connecter</button><p class="msg f"></p></form>';
   } else {
-    h += '<p class="sub" style="margin:0 0 6px;font-size:14px">Élèves et professeurs de la classe : retrouve ton nom dans la liste.</p>' +
+    h += '<p class="sub" style="margin:0 0 6px;font-size:14px">Cherche ton nom dans la liste (si tu n’y es pas, viens me voir 😄).</p>' +
       '<form class="fm"><label>Ta mention<select name="fil">' + FOPT() + '</select></label><label>Ton nom ou ton numéro<input type="text" name="s" autocomplete="off" placeholder="ex. RAKOTO ou 194"></label>' +
       '<div class="pk"></div><div class="cho" hidden></div>' +
       '<label>Mot de passe (6 caractères minimum)<input type="password" name="pw" autocomplete="new-password" required></label>' +
@@ -388,7 +388,7 @@ function render() {
   var needGate = MUST && !ok && !blocked;
   gate.hidden = !needGate;
   if (needGate) {
-    var g = AR.on ? closedHTML() : '<div class="gi2"><img src="' + LOGO + '" alt=""><h2>L1 EMIT</h2><p class="sub">Connecte-toi avec ton compte de la classe pour accéder au site.</p><div class="card" id="gb">';
+    var g = AR.on ? closedHTML() : '<div class="gi2"><img src="' + LOGO + '" alt=""><h2>L1 EMIT</h2><p class="sub">Salama ! Ici c’est entre nous, la L1. Connecte-toi et entre 😎</p><div class="card" id="gb">';
     if (ST === "load") g += "Chargement…"; else if (ST === "err") g += '<p class="msg ko">' + E(notice || "Impossible de joindre le serveur.") + '</p><button class="qgo" onclick="location.reload()">Réessayer</button>';
     gate.innerHTML = g + "</div></div>";
     if (ST === "out") { if (AR.on) { $("gb").innerHTML = '<button class="qgo alt" id="gres">🔐 Accès réservé</button>'; $("gres").onclick = function () { authUI($("gb")); [].forEach.call($("gb").querySelectorAll("button"), function (b) { if (b.textContent.trim() === "Inscription") b.hidden = true; }); }; } else authUI($("gb")); }
@@ -397,9 +397,9 @@ function render() {
   blk.hidden = !blocked;
   if (blocked) {
     var s = eff(prof), T = {
-      banni: ["⛔", "Compte banni", "Ton compte a été banni par l’admin. Pour toute question, contacte l’admin."],
-      refuse: ["❌", "Inscription refusée", "Ton inscription a été refusée par l’admin. Pour toute question, contacte l’admin."],
-      suspendu: ["⏸️", "Compte suspendu", (prof.jusqua ? "Ton compte est suspendu jusqu’au " + fdt(prof.jusqua) + "." : "Ton compte est suspendu jusqu’à nouvel ordre.") + " Pour toute question, contacte l’admin."],
+      banni: ["⛔", "Compte banni", "Ton compte a été banni par l’admin. Viens m’en parler, on va régler ça."],
+      refuse: ["❌", "Inscription refusée", "Ton inscription a été refusée par l’admin. Viens m’en parler, on va régler ça."],
+      suspendu: ["⏸️", "Compte suspendu", (prof.jusqua ? "Ton compte est suspendu jusqu’au " + fdt(prof.jusqua) + "." : "Ton compte est suspendu jusqu’à nouvel ordre.") + " Viens m’en parler, on va régler ça."],
       attente: ["⏳", "Compte en attente", "Votre compte est en attente de validation par l’administrateur. Cet écran se met à jour tout seul dès la validation."]
     }, t = T[s] || ["⛔", "Accès refusé", "Ce compte n’a pas accès au site. Contacte l’admin."];
     blk.innerHTML = '<div class="gi2"><div class="card" style="text-align:center"><div style="font-size:56px">' + t[0] + "</div><h2>" + t[1] + '</h2><p class="sub" style="margin:0 auto 6px">' + t[2] + '</p><button class="qgo" id="blko">Se déconnecter</button></div></div>';
@@ -424,7 +424,7 @@ function viewCompte() {
   }
   if ($("pfbox") && pfDirty) return;             /* ne pas écraser ce que l'élève est en train de saisir */
   var p = nm(prof.nom), s = eff(prof);
-  b.innerHTML = h + (welcome ? '<div class="ban">Bienvenue ! Ton compte est créé ✅</div>' : "") +
+  b.innerHTML = h + (welcome ? '<div class="ban">Tonga soa ! Te voilà dans la famille 🎉</div>' : "") +
     '<div class="card"><div class="pc"><div class="av" id="pcav">' + myAv() + "</div>" + nbU(prof) + '<div style="min-width:0;flex:1"><b>' + E(p[0]) + "</b> " + E(p[1]) + '<br><span class="st st-' + s + '">' + LAB[s] + "</span></div></div>" +
     '<p class="sub" style="margin:14px 0 0;font-size:14px">Inscrit le ' + fdt(prof.creeLe) + "</p>" +
     '<div class="ab"><button id="pwb">🔑 Changer le mot de passe</button><button id="lo">Se déconnecter</button></div><div id="pwf"></div></div><div class="card" id="pfbox" style="margin-top:14px"></div>';
@@ -514,7 +514,7 @@ window.openProfil = function (n) {
   var h = '<div class="pfv"><div class="av pfav">' + (pic ? '<img alt="Photo de ' + E(n) + '" src="' + E(pic) + '">' : av(n)) + "</div>" +
     "<h3><b>" + E(p[0]) + "</b> " + E(p[1]) + "</h3>" +
     '<div class="pfm">' + nbHTML(r) + (me ? '<span class="chip">Admin</span>' : "") + (isDel(r) ? '<span class="chip">Délégué</span>' : "") + (pr.relation && REL[pr.relation] ? '<span class="pfrel">' + REL[pr.relation] + "</span>" : "") + "</div>" +
-    (pr.bio ? '<p class="pfbio">' + E(pr.bio) + "</p>" : me ? "" : '<p class="pfbio vide">' + (mine ? "Tu n’as pas encore écrit de bio." : "Pas encore de bio.") + "</p>") +
+    (pr.bio ? '<p class="pfbio">' + E(pr.bio) + "</p>" : me ? "" : '<p class="pfbio vide">' + (mine ? "Pas de bio ? Présente-toi, qu’on fasse connaissance 😄" : "Pas encore de bio.") + "</p>") +
     (link ? '<a class="pffb" href="' + E(link) + '" target="_blank" rel="noopener">Accéder à ' + (me ? "mon" : "son") + " profil Facebook</a>" : "") +
     '</div><div class="ab">' + (mine ? '<button class="pr" data-a="ed">✏️ Modifier mon profil</button>' : "") + '<button data-a="x"' + (mine ? "" : ' style="grid-column:1/-1"') + ">Fermer</button></div>";
   var M = openM(h);
@@ -586,7 +586,7 @@ function cfPost(id) { return CF.posts.filter(function (x) { return x.id === id; 
 function viewConf() {
   var b = $("v-conf"); if (MUST && !allowed()) { b.innerHTML = ""; return; }
   b.innerHTML = '<div class="rt"><h2 style="margin:8px 0 6px">💌 Confessions</h2><button id="cfr">↻ Actualiser</button></div>' +
-    '<p class="sub">Anonyme pour la classe. Les messages sont publiés après validation.</p>' +
+    '<p class="sub">Anonyme pour la classe (chut 🤫). Les messages passent après validation.</p>' +
     (isAdmin ? "" : '<div class="card"><form class="fm" id="cff"><label>Ton message<textarea name="t" rows="3" maxlength="400" placeholder="Une déclaration, une anecdote, un mot pour quelqu’un… Reste respectueux."></textarea></label><button class="qgo" type="submit">Envoyer pour validation</button><p class="msg"></p></form></div>') +
     '<div id="cfm"></div><div id="cfl"><p class="sub">Chargement…</p></div>';
   $("cfr").onclick = function () { CF.com = {}; loadConf(); };
@@ -619,7 +619,7 @@ function drawConf() {
   if (!isAdmin && CF.mine.length) h += CF.mine.map(function (d) {
     return '<div class="card cfc"><p class="cft">' + E(d.texte) + '</p><small class="sub">' + (d.statut === "attente" ? "⏳ En attente de validation (toi seul le vois)" : "❌ Refusé par l’admin") + "</small></div>"; }).join("");
   m.innerHTML = h;
-  l.innerHTML = (CF.posts.length ? "" : '<p class="sub">Aucun message publié pour le moment.</p>') + CF.posts.map(function (p) { return postHTML(p, n); }).join("");
+  l.innerHTML = (CF.posts.length ? "" : '<p class="sub">Rien encore… sois le premier à oser 🤭</p>') + CF.posts.map(function (p) { return postHTML(p, n); }).join("");
   Object.keys(CF.open).forEach(function (id) { if (CF.open[id]) drawCom(id); });
 }
 function loadCom(id) {
@@ -713,7 +713,7 @@ function pollHTML(p) {
   if (isAdmin) h += '<div class="ab"><button data-a="sdclose">' + (p.ouvert ? "🔒 Clore" : "🔓 Rouvrir") + '</button><button class="dg" data-a="sddel">🗑️ Supprimer</button></div>';
   return h + "</div>";
 }
-function drawSond() { var l = $("sdl"); if (l) l.innerHTML = SD.list.length ? SD.list.map(pollHTML).join("") : '<p class="sub">Aucun sondage pour le moment.</p>'; }
+function drawSond() { var l = $("sdl"); if (l) l.innerHTML = SD.list.length ? SD.list.map(pollHTML).join("") : '<p class="sub">Pas de sondage pour l’instant, propose-moi une idée !</p>'; }
 $("v-sondages").addEventListener("input", function (e) {
   var q = e.target; if (!q.classList.contains("sdq")) return;
   var z = q.nextElementSibling, t = norm(q.value.trim()), me = +prof.id, h = ""; if (!t) { z.innerHTML = ""; return; }
@@ -871,7 +871,7 @@ function acPick(k) {
   r.xp += g; r.pend += g; r.log.push(x.id); acErrUp(x.id, good);
   if (r.kind === "mar" && r.log.length % 10 === 0 && r.pend > 0) { var p = r.pend; r.pend = 0; acSave(p).catch(function () {}); }
   var z = $("acx"); z.className = "acx";
-  z.innerHTML = "<b>" + (good ? "✅ Bonne réponse ! +" + g + " XP" : "❌ Pas tout à fait") + "</b>" + E(x.e) + '<button class="acn" data-a="next">' + (acLast() ? "Voir mon résultat" : "Suivant →") + "</button>";
+  z.innerHTML = "<b>" + (good ? "✅ Bim, bonne réponse ! +" + g + " XP" : "❌ Aïe… regarde pourquoi") + "</b>" + E(x.e) + '<button class="acn" data-a="next">' + (acLast() ? "Voir mon résultat" : "Suivant →") + "</button>";
   z.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 function acNext() {
@@ -890,7 +890,7 @@ function acAbort() { var r = AC.run; AC.run = null; AC.page = "hub"; if (r && r.
 function acEndView() {
   var r = AC.run, z = $("acbody"); if (!r || !z) return; var ch = r.kind === "ch", f = ch ? acFind(r.id) : null;
   var h = '<div class="card acfin"><div class="big">' + (ch ? (r.pct === 100 ? "🏆" : r.pct >= 70 ? "🎉" : "💪") : "🏁") + "</div><h2>" + (ch ? r.ok + " / " + r.qs.length + " · " + r.pct + " %" : r.ok + " bonne" + (r.ok > 1 ? "s" : "") + " réponse" + (r.ok > 1 ? "s" : "")) + '</h2><p class="sub">' +
-    (ch ? (r.pct >= 70 ? "Chapitre réussi ! Le suivant est débloqué." : "Il faut 70 % pour débloquer la suite. Relis le cours et réessaie !") : "Bien joué, continue comme ça.") + "</p>";
+    (ch ? (r.pct >= 70 ? "Ça, c’est fait ! Chapitre suivant débloqué 🔓" : "Presque ! Il faut 70 %. Relis un coup et reviens te venger 💪") : "Pas mal du tout, continue 🔥") + "</p>";
   if (r.saving) h += '<p class="sub">Enregistrement de tes points…</p>';
   else if (r.err) h += '<p class="msg ko">Tes points n’ont pas pu être enregistrés : ' + E(r.err) + "</p>";
   else {
@@ -928,7 +928,7 @@ function acBoardView() {
     var row = function (d, i) {
       var r = rowByNum(+d.id), p = r ? nm(r.n) : [d.nom, ""], pic = r ? (getPr(r.n) || {}).photo : "", nmx = r ? r.n : d.nom;
       return '<div class="acbr' + (d.id === me ? " me" : "") + '" data-n="' + E(nmx) + '" tabindex="0" role="button"><span>' + (["🥇", "🥈", "🥉"][i] || "#" + (i + 1)) + '</span><div class="av">' + (pic ? '<img alt="Photo de ' + E(nmx) + '" data-n="' + E(nmx) + '" src="' + E(pic) + '">' : av(nmx)) + '</div><span class="tx"><b>' + E(p[0]) + "</b> " + E(p[1]) + (isDel(r) ? ' <span class="chip">Délégué</span>' : "") + "</span><span>" + LVL[lvl(d.tot)][1] + '</span><span class="xp">' + d.xp + " XP</span></div>"; };
-    h += L.length ? L.slice(0, 10).map(row).join("") : '<p class="sub">' + (AC.tab === "sem" && day !== "tot" ? "Personne n’a encore gagné de points ce jour-là." : "Personne n’a encore gagné de points. Sois le premier !") + "</p>";
+    h += L.length ? L.slice(0, 10).map(row).join("") : '<p class="sub">' + (AC.tab === "sem" && day !== "tot" ? "Personne n’a encore gagné de points ce jour-là." : "Personne n’a de points… Fonce, la première place est cadeau 🥇") + "</p>";
     var mi = L.findIndex(function (d) { return d.id === me; }); if (mi >= 10) h += '<p class="sub" style="text-align:center;margin:6px 0">…</p>' + row(L[mi], mi);
   }
   z.innerHTML = h;

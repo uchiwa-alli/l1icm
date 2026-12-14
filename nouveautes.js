@@ -1,7 +1,7 @@
 /* Bloc-notes par matière (100 % hors ligne) + fenêtre « Nouveautés ». */
 (function () {
   "use strict";
-  var VERSION = "2026-12-14b";
+  var VERSION = "2026-12-14d";
   function lire(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function cle() { var o = lire("l1_offline", null); return "l1icm_notes_" + (o ? o.n : 0); }
@@ -37,7 +37,7 @@
       res.textContent = "";
       var t = rech.value.toLowerCase(), L = notes.filter(function (n) { return (!rub.value || n.m === rub.value) && (n.titre + " " + n.texte + " " + n.tag).toLowerCase().indexOf(t) > -1; }).sort(function (a, b) { return b.maj - a.maj; });
       L.forEach(function (n) { res.appendChild(el("button", { type: "button", "class": "n", onclick: function () { editer(n); } }, [el("b", { text: n.titre || "Sans titre" }), el("small", { text: n.m + (n.tag ? " · " + n.tag : "") })])); });
-      if (!L.length) res.appendChild(el("p", { text: "Aucune note pour le moment." }));
+      if (!L.length) res.appendChild(el("p", { text: "Rien ici… Note au moins un truc avant que le prof efface le tableau 😅" }));
     }
     rech.oninput = rub.onchange = maj;
     z.textContent = "";
@@ -73,11 +73,12 @@
   function nouveautes() {
     var z = ouvrir();
     z.textContent = "";
-    z.append(el("h2", { text: "🎉 Nouveautés" }),
+    z.append(el("h2", { text: "🎉 Quoi de neuf les amis ?" }),
       el("p", { text: "📶 L’Académie marche hors ligne : tes points partent au classement dès que la connexion revient." }),
       el("p", { text: "📝 Nouveau bloc-notes par matière : touche le bouton 📝. Tes notes restent sur ton téléphone, pense à les sauvegarder." }),
       el("p", { text: "🎓 Nouvel espace Réviser : flashcards, fiches, examens blancs, progression, dates d’examen, minuteur et aide IA." }),
-      bouton("C’est compris", function () { ecrire("l1icm_news", VERSION); fermer(); }));
+      el("p", { text: "👋 C’est Alli : si un truc coince, ou si tu veux juste discuter, viens me voir. Je serai content de faire ta connaissance !" }),
+      bouton("Ok, j’ai compris 👌", function () { ecrire("l1icm_news", VERSION); fermer(); }));
   }
 
   document.body.appendChild(el("button", { id: "nbtn", type: "button", "aria-label": "Bloc-notes", text: "📝", onclick: function () { liste(); } }));

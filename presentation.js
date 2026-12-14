@@ -15,7 +15,7 @@
   document.head.appendChild(st);
   var S = stats(), i = 0;
   var SL = [
-    '<div class="ic">🎓</div><h1>L1 EMIT</h1><p>Le site de ta classe, de ta mention et de toute l’université, au même endroit.</p><p style="font-size:14px;opacity:.75">Fait par des étudiants, pour les étudiants.</p>',
+    '<div class="ic">🎓</div><h1>L1 EMIT</h1><p>Salut ! Moi c’est Alli 👋 J’ai fait ce site pour nous : ta classe, ta mention et toute l’université au même endroit.</p><p style="font-size:14px;opacity:.75">Fait par un étudiant comme toi. Si tu me croises, viens dire salut 😄</p>',
     '<div class="ic">📱</div><h1>Tout ce qu’il te faut</h1><div class="li"><b>🗓️</b> Ton emploi du temps, à jour</div><div class="li"><b>📚</b> Tes leçons en PDF</div><div class="li"><b>🧠</b> Quiz et Académie pour réviser</div><div class="li"><b>📣</b> Les annonces de ta classe</div>',
     '<div class="ic">🏫</div><h1>Trois mentions, un seul site</h1><div class="nm"><div><b data-cu="' + S.el + '">0</b>étudiants</div><div><b data-cu="3">0</b>mentions</div><div><b data-cu="' + S.ens + '">0</b>enseignants</div></div><p>ICM, AES et DA2I. Chaque étudiant choisit sa mention et ne voit que sa classe.</p>',
     '<div class="ic">🔴</div><h1>Ton planning en direct</h1><p>Le cours en cours, la salle, l’enseignant et le prochain cours, calculés tout seuls à partir de ton emploi du temps.</p><div class="li" style="flex-direction:column;align-items:flex-start"><div><b>Électronique Analogique</b></div><small>📍 B 103 · jusqu’à 10h00</small><div class="pg" style="width:100%"><i></i></div></div>',

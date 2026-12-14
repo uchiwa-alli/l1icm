@@ -123,7 +123,7 @@ function mount() {
   }
   /* message personnalisé */
   var m = me(); greet();
-  $("sx-comp").innerHTML = avatar(m.nom, m.num) + '<button class="sx-fake" id="sx-new">Quoi de neuf dans la classe ?</button>';
+  $("sx-comp").innerHTML = avatar(m.nom, m.num) + '<button class="sx-fake" id="sx-new">Raconte, quoi de neuf ?</button>';
   $("sx-new").onclick = composer;
 }
 function greet() {
@@ -317,9 +317,9 @@ function drawFeed() {
     h += postHTML(p);
     if (!query && cd.length && (i + 1) % 4 === 0) { var ci = ((i + 1) / 4 - 1 + day) % cd.length; h += cardHTML(cd[ci], ci); }
   });
-  if (!list.length) h = '<div class="sx-empty"><i>' + (query ? "🔎" : "📰") + "</i>" + (query ? "Aucune publication ne correspond." : "Aucune publication pour l’instant.<br>Sois le premier à partager une nouvelle avec la classe !") + "</div>";
+  if (!list.length) h = '<div class="sx-empty"><i>' + (query ? "🔎" : "📰") + "</i>" + (query ? "Aucune publication ne correspond." : "C’est calme ici… lance un truc !<br>Sois le premier à partager une nouvelle avec la classe !") + "</div>";
   else if (shown < list.length || (S.posts.length >= LIM && !query)) h += '<div id="sx-sent" class="sx-empty" style="padding:18px">Chargement…</div>';
-  else h += '<div class="sx-card done"><i>🎉</i><b>Tu es à jour !</b><p>Tu as tout vu pour le moment. Reviens plus tard, ou va réviser un cours.</p><button data-go="acad" class="go">Aller à l’Académie</button></div>';
+  else h += '<div class="sx-card done"><i>🎉</i><b>Tu as tout vu, champion !</b><p>Tu as tout vu pour le moment. Reviens plus tard, ou va réviser un cours.</p><button data-go="acad" class="go">Aller à l’Académie</button></div>';
   z.innerHTML = h;
   var sc = $("sx-sc"); if (sc) sc.textContent = query ? (list.length ? list.length + " résultat" + (list.length > 1 ? "s" : "") : "Aucun résultat") : "";
   Object.keys(open).forEach(function (id) { openCom(id, true); });
@@ -407,7 +407,7 @@ function openCom(id, quiet) {
     var h = q.docs.map(function (d) {
       var c = d.data(), can = L.admin || c.num === m.num || p.num === m.num;
       return '<div class="sx-c">' + avatar(c.nom, c.num) + '<div class="sx-cb"><b>' + E(c.appel || c.nom) + bdg(c.num, c.nom, c.badge) + '</b>' + E(c.texte) + '<small> · ' + L.ago(c.creeLe) + "</small>" + (can ? ' <button class="sx-x" data-d="' + d.id + '" aria-label="Supprimer">✕</button>' : "") + "</div></div>";
-    }).join("") || '<p class="sx-msg" style="margin:0">Aucun commentaire. Lance la discussion !</p>';
+    }).join("") || '<p class="sx-msg" style="margin:0">Personne n’a commenté… ose le premier 😄</p>';
     box.innerHTML = h + '<div class="sx-cf"><input maxlength="300" placeholder="Écrire un commentaire…" aria-label="Écrire un commentaire"><button>Envoyer</button></div>';
     var inp = box.querySelector("input"), bt = box.querySelector(".sx-cf button");
     function send() {
@@ -425,7 +425,7 @@ function composer() {
   var m = me(), img = "", type = "post", can = L.canPost || m.adm;
   var s = sheet('<h3>Nouvelle publication <button data-x aria-label="Fermer">✕</button></h3>' +
     '<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">' + avatar(m.nom, m.num) + "<b>" + E(m.appel || m.nom) + "</b></div>" +
-    '<textarea id="sx-t" maxlength="1000" placeholder="Quoi de neuf dans la classe ? (tu peux coller un lien YouTube)"></textarea>' +
+    '<textarea id="sx-t" maxlength="1000" placeholder="Raconte, quoi de neuf ? (tu peux coller un lien YouTube)"></textarea>' +
     '<div class="sx-chips" id="sx-ty"><button data-t="post" class="on">💬 Publication</button><button data-t="question">❓ Question</button>' + (can ? '<button data-t="annonce">📌 Annonce</button>' : "") + "</div>" +
     '<div id="sx-pv"></div><div class="sx-row"><button class="sx-tool" id="sx-ph">🖼️ Photo</button><button class="qgo" id="sx-go">Publier</button></div><p class="sx-msg" id="sx-m"></p>');
   function say(t, k) { var e = $("sx-m"); e.className = "sx-msg" + (k ? " " + k : ""); e.textContent = t; }
@@ -533,7 +533,7 @@ function openPost(id, focus) {
     var tops = coms.filter(function (c) { return !c.parent || !ids[c.parent]; }), kids = {};
     coms.filter(function (c) { return c.parent && ids[c.parent]; }).forEach(function (c) { (kids[c.parent] = kids[c.parent] || []).push(c); });
     z.innerHTML = '<div class="sx-ch">' + (coms.length ? coms.length + " commentaire" + (coms.length > 1 ? "s" : "") : "Commentaires") + "</div>" +
-      (tops.length ? tops.map(function (c) { return comHTML(c, false) + (kids[c.id] || []).map(function (k) { return comHTML(k, true); }).join(""); }).join("") : '<div class="sx-empty" style="padding:18px"><i>💬</i>Aucun commentaire. Lance la discussion !</div>');
+      (tops.length ? tops.map(function (c) { return comHTML(c, false) + (kids[c.id] || []).map(function (k) { return comHTML(k, true); }).join(""); }).join("") : '<div class="sx-empty" style="padding:18px"><i>💬</i>Personne n’a commenté… ose le premier 😄</div>');
   }
   function send() {
     var inp = $("sx-pvi"), t = inp.value.trim(); if (!t) return; var m = me(), post = cur() || {}, btn = ov.querySelector('[data-pv="send"]'); btn.disabled = true;
@@ -587,7 +587,7 @@ function openProfile(nom, num, appel) {
   if (num === 0 && !L.admin) { $("sx-pfl").innerHTML = ""; return; }
   L.db.collection("posts").where("num", "==", num).limit(20).get().then(function (q) {
     var a = q.docs.map(function (x) { var o = x.data(); o.id = x.id; return o; }).sort(function (x, y) { return tm(y) - tm(x); });
-    $("sx-pfl").innerHTML = a.length ? a.map(function (p) { return '<div class="sx-pfp" data-op="' + E(p.id) + '" role="button" tabindex="0"><small>' + fmt(p.creeLe) + "</small>" + (p.texte ? "<p>" + E(p.texte) + "</p>" : "") + (p.image && JPEG.test(p.image) ? '<img alt="" loading="lazy" src="' + E(p.image) + '">' : "") + "<span>" + (Object.keys(p.rx || {}).length ? rxIco(p.rx) + " " + Object.keys(p.rx).length + " · " : "") + "Voir la publication ›</span></div>"; }).join("") : '<div class="sx-empty"><i>📝</i>' + (mine ? "Tu n’as encore rien publié." : "Aucune publication pour l’instant.") + "</div>";
+    $("sx-pfl").innerHTML = a.length ? a.map(function (p) { return '<div class="sx-pfp" data-op="' + E(p.id) + '" role="button" tabindex="0"><small>' + fmt(p.creeLe) + "</small>" + (p.texte ? "<p>" + E(p.texte) + "</p>" : "") + (p.image && JPEG.test(p.image) ? '<img alt="" loading="lazy" src="' + E(p.image) + '">' : "") + "<span>" + (Object.keys(p.rx || {}).length ? rxIco(p.rx) + " " + Object.keys(p.rx).length + " · " : "") + "Voir la publication ›</span></div>"; }).join("") : '<div class="sx-empty"><i>📝</i>' + (mine ? "Tu n’as rien posté… allez, présente-toi !" : "C’est calme ici… lance un truc !") + "</div>";
   }).catch(function (e) { $("sx-pfl").innerHTML = '<p class="sx-msg ko">' + E(err(e)) + "</p>"; });
 }
 function pageSheet(nom) {

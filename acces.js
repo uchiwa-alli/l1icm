@@ -7,18 +7,18 @@
 window.ACCES_RESTREINT = {
   on: true,
   nums: [194, 183],   /* 194 = RALAIARISOA Jems Alli Figaël · 183 = RAKOTOFALIARISOA Valisoa Cathia Andrée ; l'admin est reconnu par son compte */
-  titre: "Accès temporairement suspendu",
+  titre: "Petite pause, les amis 😴",
   intro: [
-    "La plateforme L1 EMIT est actuellement fermée à l’ensemble des étudiants.",
-    "Elle compte à ce jour peu d’utilisateurs actifs : son maintien en l’état n’est pas justifié pour le moment."
+    "Salut, c’est Alli ! J’ai fermé le site un petit moment.",
+    "Vous n’étiez pas beaucoup à l’utiliser, alors je veux le rendre vraiment utile. Dis-moi ce qui te manque !"
   ],
   etapes: [
-    { t: "Constat", d: "Peu d’utilisateurs actifs" },
-    { t: "Réflexion", d: "Repenser le service avec les étudiants" },
-    { t: "Relance", d: "Une version plus utile et plus largement adoptée" }
+    { t: "Constat", d: "Pas grand monde dessus" },
+    { t: "Réflexion", d: "On l’améliore avec vos idées" },
+    { t: "Relance", d: "Ça revient en mieux 🚀" }
   ],
   etape: 1,      /* 0 = constat · 1 = réflexion (en cours) · 2 = relance */
-  merci: "Merci de votre compréhension.",
-  signature: "L’équipe L1 EMIT · ALLI.DEV",
-  contact: { texte: "Nous contacter", lien: "" }   /* ex. lien Messenger : https://m.me/… (vide = bouton caché) */
+  merci: "Merci de patienter. Viens me voir en vrai, je ne mords pas 😄",
+  signature: "Alli · ALLI.DEV",
+  contact: { texte: "Écrire à Alli", lien: "https://www.facebook.com/profile.php?id=61593380452057" }   /* ex. lien Messenger : https://m.me/… (vide = bouton caché) */
 };

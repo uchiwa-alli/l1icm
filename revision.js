@@ -25,16 +25,16 @@
   function ligne(t, f) { return btn(t, f, "n"); }
 
   function menu() {
-    var z = page("🎓 Réviser"), b = lire("boites", {}), dus = cartes().filter(function (c) { return b[c.id] && b[c.id][1] <= Date.now(); }).length;
+    var z = page("🎓 On révise ?"), b = lire("boites", {}), dus = cartes().filter(function (c) { return b[c.id] && b[c.id][1] <= Date.now(); }).length;
     z.append(ligne("🧠 Révision intelligente (" + dus + " à revoir)", function () { var k = lire("boites", {}), now = Date.now(); var d = cartes().filter(function (c) { return !k[c.id] || k[c.id][1] <= now; }); d.sort(function (a, c) { return (k[c.id] ? 1 : 0) - (k[a.id] ? 1 : 0); }); flash(d.slice(0, 15), 0); }),
       ligne("🃏 Flashcards par matière", choixFlash), ligne("📄 Fiches résumées", fiches), ligne("📝 Examen blanc", examen), ligne("📊 Ma progression", progres), ligne("🗓️ Mes dates d’examen", dates), ligne("⏱️ Minuteur de concentration", minuteur));
   }
   function choixFlash() { var z = page("🃏 Flashcards", menu), s = select(z); z.appendChild(btn("Commencer", function () { flash(mel(cartes(s.value)).slice(0, 20), 0); })); }
   function flash(L, i) {
     var z = page("Carte " + Math.min(i + 1, L.length) + "/" + L.length, menu), c = L[i];
-    if (!c) { z.appendChild(el("p", "🎉 Série terminée. Reviens demain !")); return; }
+    if (!c) { z.appendChild(el("p", "🎉 Fini ! Va manger, tu l’as mérité. À demain !")); return; }
     var rep = el("div"), voir = btn("Voir la réponse", function () {
-      voir.remove(); rep.append(el("p", "✅ " + c.q.o[c.q.a]), el("p", c.q.e || ""), btn("❌ Je ne savais pas", function () { noter(c, false); flash(L, i + 1); }), btn("👍 Je savais", function () { noter(c, true); flash(L, i + 1); }));
+      voir.remove(); rep.append(el("p", "✅ " + c.q.o[c.q.a]), el("p", c.q.e || ""), btn("😅 Je savais pas", function () { noter(c, false); flash(L, i + 1); }), btn("😎 Facile", function () { noter(c, true); flash(L, i + 1); }));
     });
     z.append(el("h3", c.q.q), voir, rep);
   }
@@ -57,7 +57,7 @@
   }
   function examen() {
     var z = page("📝 Examen blanc", menu), s = select(z);
-    z.append(el("p", "Jusqu’à 20 questions, 1 minute par question, correction à la fin."), btn("Démarrer", function () {
+    z.append(el("p", "Comme le vrai, mais sans le stress : 20 questions max, 1 min chacune. On ne triche pas hein 👀"), btn("Démarrer", function () {
       var L = mel(cartes(s.value)).slice(0, 20); if (L.length) epreuve(L);
     }));
   }
@@ -81,7 +81,7 @@
   function progres() {
     var z = page("📊 Ma progression", menu), s = lire("stats", {});
     var L = chapitres().filter(function (x) { return s[x.c.id]; }).map(function (x) { return { x: x, p: Math.round(s[x.c.id][0] / s[x.c.id][1] * 100) }; }).sort(function (a, b) { return a.p - b.p; });
-    if (!L.length) z.appendChild(el("p", "Fais des flashcards ou un examen blanc pour voir tes points faibles."));
+    if (!L.length) z.appendChild(el("p", "Fais quelques cartes d’abord, je ne suis pas devin 😄"));
     L.forEach(function (o) { z.appendChild(ligne((o.p < 50 ? "🔴 " : o.p < 75 ? "🟠 " : "🟢 ") + o.x.m + " · " + o.x.c.titre + " : " + o.p + " %", function () { fiche(o.x); })); });
   }
   function dates() {
@@ -93,7 +93,7 @@
   function minuteur() {
     var z = page("⏱️ Concentration", menu), t = el("h2", "25:00");
     function lancer(min) { stop(); var fin = Date.now() + min * 6e4; horloge = setInterval(function () { var s = Math.max(0, Math.round((fin - Date.now()) / 1000)); t.textContent = s ? Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2) : "Terminé 🎉"; if (!s) { stop(); if (navigator.vibrate) navigator.vibrate(500); } }, 500); }
-    z.append(t, btn("Travailler 25 min", function () { lancer(25); }), btn("Pause 5 min", function () { lancer(5); }), el("p", "Garde cet écran ouvert pendant le minuteur."));
+    z.append(t, btn("Travailler 25 min", function () { lancer(25); }), btn("Pause 5 min", function () { lancer(5); }), el("p", "Pose le téléphone (oui, Facebook aussi) et garde cet écran ouvert."));
   }
   var st = el("style", "#rbtn{position:fixed;right:14px;bottom:calc(148px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;border:0;background:#123B70;color:#fff;font-size:24px;z-index:40;box-shadow:0 6px 18px rgba(0,0,0,.3)}html.locked #rbtn{display:none}.nv button{margin:0 8px 8px 0}.nv .n{margin-right:0}");
   document.head.appendChild(st);
