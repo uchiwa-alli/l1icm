@@ -17,7 +17,7 @@
     "#neige{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:69}" +
     "#noelbtn{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:0;background:#b3141f;color:#fff;font-size:20px;z-index:40;box-shadow:0 6px 18px rgba(0,0,0,.3)}" +
     ".jn{margin:10px 0 0;font-weight:700}html:not(.noel) .jn,html:not(.noel) #gui,html:not(.noel) #neige{display:none}" +
-    (calme ? "#gui i{animation:none}" : "");
+    "body:has(.nv) #gui,body:has(.nv) #neige{display:none}" + (calme ? "#gui i{animation:none}" : "");
   d.head.appendChild(st);
 
   var gui = d.createElement("div"); gui.id = "gui"; gui.setAttribute("aria-hidden", "true");

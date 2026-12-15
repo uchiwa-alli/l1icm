@@ -1,7 +1,7 @@
 /* Bloc-notes façon « Keep » par matière (100 % hors ligne) + fenêtre « Nouveautés ». */
 (function () {
   "use strict";
-  var VERSION = "2026-12-14e";
+  var VERSION = "2026-12-15";
   function lire(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function cle() { var o = lire("l1_offline", null); return "l1icm_notes_" + (o ? o.n : 0); }
@@ -51,7 +51,9 @@
     ".nv .li .ic{border:0;background:transparent;opacity:.5;min-width:0;padding:6px 8px}",
     ".nv .pal{display:none;gap:8px;flex-wrap:wrap;margin-bottom:10px}.nv .pal.show{display:flex}.nv .pal button{width:34px;height:34px;border-radius:50%;padding:0}",
     ".nv .et{font-size:.8rem;opacity:.65;margin:10px 0 0}",
-    ".nv details{margin-top:18px}.nv summary{cursor:pointer;opacity:.75;padding:6px 0}"
+    ".nv details{margin-top:18px}.nv summary{cursor:pointer;opacity:.75;padding:6px 0}",
+    ".nv .barre{position:sticky;top:0;z-index:2;display:flex;gap:6px;overflow-x:auto;padding:8px 0;background:var(--bg,#fff)}.nv .barre button,.nv .barre select{flex:0 0 auto;width:auto;margin:0;padding:8px 12px;white-space:nowrap}",
+    ".page{min-height:42vh;background:var(--surface,#fff);border:1px solid var(--line,#ccc);border-radius:14px;padding:14px;outline:0;overflow-wrap:anywhere;line-height:1.55}.page:empty:before{content:attr(data-vide);opacity:.5}.page blockquote{margin:8px 0;padding:8px 12px;border-left:4px solid #1877F2;background:rgba(24,119,242,.1)}.page hr{border:0;border-top:2px solid var(--line,#ccc)}"
   ].join("") });
   document.head.appendChild(css);
 
@@ -92,7 +94,29 @@
   function grille(L) { return el("div", { "class": "nk-grid" }, L.map(carte)); }
   function chip(t, actif, f) { return bouton(t, f, "chip" + (actif ? " on" : "")); }
 
+  var OK = /^(H1|H2|H3|P|DIV|BR|B|STRONG|I|EM|U|S|STRIKE|UL|OL|LI|HR|SPAN|FONT|BLOCKQUOTE)$/;
+  function propre(html) {
+    var doc = new DOMParser().parseFromString(html || "", "text/html");
+    Array.from(doc.body.querySelectorAll("*")).forEach(function (x) {
+      if (/^(SCRIPT|STYLE|IFRAME|OBJECT)$/.test(x.tagName)) return x.remove();
+      if (!OK.test(x.tagName)) return x.replaceWith.apply(x, Array.from(x.childNodes));
+      Array.from(x.attributes).forEach(function (a) { if (!/^(style|color|face|size)$/.test(a.name) || /url\(|expression/i.test(a.value)) x.removeAttribute(a.name); });
+    });
+    return doc.body.innerHTML;
+  }
+  function enHtml(n) { if (n.html != null) return propre(n.html); var d = document.createElement("div"); d.textContent = n.texte || ""; return d.innerHTML.replace(/\n/g, "<br>"); }
+  function exemples() {
+    var k = cle() + "_exemples"; if (lire(k, 0)) return;
+    var im = NOMS.indexOf("IM") > -1 ? "IM" : NOMS[0];
+    var A = { id: 1, m: im, tag: "Important", titre: "Exemple de leçon : les couleurs RVB", maj: Date.now(), html:
+      '<h1 style="text-align:center"><font color="#1d4ed8">Les couleurs RVB</font></h1><p><i>La couleur sur les écrans</i></p><hr><h2><font color="#b91c1c">1. Le principe</font></h2><p>Un écran mélange trois lumières : <b><font color="#dc2626">Rouge</font></b>, <b><font color="#16a34a">Vert</font></b> et <b><font color="#2563eb">Bleu</font></b>. C’est la <span style="background-color:#fde68a">synthèse additive</span>.</p><h2><font color="#b91c1c">2. Les mélanges</font></h2><ul><li>Rouge + Vert = <b>Jaune</b></li><li>Vert + Bleu = <b>Cyan</b></li><li>Rouge + Bleu = <b>Magenta</b></li><li>Les trois au maximum = <b>Blanc</b></li></ul><h2><font color="#b91c1c">3. À retenir</font></h2><blockquote>Chaque couleur va de 0 à 255, soit <u>environ 16 millions</u> de couleurs.</blockquote><p>Pour l’impression, on utilise le <b>CMJN</b>.</p>' };
+    var B = { id: 2, m: "Autre", tag: "Devoir", titre: "Exemple de note : ma semaine", maj: Date.now() - 1, html:
+      '<h2><font face="cursive" color="#7c3aed">Ma semaine ✨</font></h2><ol><li><span style="background-color:#fde68a">Réviser le quiz</span></li><li><s>Télécharger les leçons</s> ✅</li><li>Poser ma question au prof</li></ol><hr><p><font color="#16a34a"><b>Astuce :</b></font> sélectionne un mot, puis change sa couleur ou surligne-le.</p>' };
+    var L = lire(cle(), []); [A, B].forEach(function (n) { n.texte = new DOMParser().parseFromString(n.html.replace(/</g, " <"), "text/html").body.textContent; L.push(n); });
+    if (ecrire(cle(), L)) ecrire(k, 1);
+  }
   function liste() {
+    exemples();
     var z = ouvrir(), tout = lire(cle(), []), res = el("div");
     var rech = el("input", { type: "search", placeholder: "🔎 Rechercher dans mes notes", value: vue.q });
     ecran.style.background = "";
@@ -119,7 +143,7 @@
     var sauv = el("details", {}, [
       el("summary", { text: "💾 Sauvegarde et restauration" }),
       el("p", { text: "Tes notes restent sur ce téléphone. Fais une sauvegarde de temps en temps, surtout avant de vider les données du navigateur." }),
-      el("div", { "class": "r" }, [bouton("⬇️ Sauvegarde (.json)", exporterJson), bouton("📄 Version texte", exporter)]),
+      el("div", { "class": "r" }, [bouton("⬇️ Sauvegarde (.json)", exporterJson), bouton("📄 Version texte", exporter), bouton("📘 Version Word", exporterWord)]),
       el("p", { text: "Restaurer une sauvegarde :" }), fichier]);
     z.textContent = "";
     z.append(el("div", { "class": "hd" }, [el("h2", { text: "📝 Mes notes" }), bouton("✕ Fermer", fermer)]));
@@ -133,14 +157,15 @@
     var m = choix(NOMS, n.m, ""), tag = choix(TAGS, n.tag, "Sans étiquette");
     var titre = el("input", { "class": "tt", placeholder: "Titre", value: n.titre || "", list: "nchap" });
     var chap = el("datalist", { id: "nchap" }), zone = el("div");
-    var texte = el("textarea", { "class": "tx", placeholder: "Écris ta note…" });
+    var texte = el("div", { "class": "page", contenteditable: "true", "data-vide": "Écris ta note ou ta leçon…" });
+    var barre2 = el("div", { "class": "barre" }), sel = null;
     var pal = el("div", { "class": "pal" });
-    texte.value = n.texte || "";
+    texte.innerHTML = enHtml(n);
     function chapitres() { chap.textContent = ""; matieres.forEach(function (x, i) { if (NOMS[i] === m.value) x.chapitres.forEach(function (c) { chap.appendChild(el("option", { value: c.titre })); }); }); }
     function teinte() { ecran.style.background = fond(n.c, "var(--bg,#fff)"); }
-    function ajuster() { texte.style.height = "auto"; texte.style.height = texte.scrollHeight + "px"; }
+    function lireTexte() { n.html = propre(texte.innerHTML); n.texte = texte.innerText.trim(); }
     function sauver() {
-      n.m = m.value; n.tag = tag.value; n.titre = titre.value; if (!n.l) n.texte = texte.value; n.maj = Date.now();
+      n.m = m.value; n.tag = tag.value; n.titre = titre.value; if (!n.l) lireTexte(); n.maj = Date.now();
       var vide = !n.titre && (n.l ? !n.l.some(function (i) { return i.t; }) : !n.texte);
       var L = lire(cle(), []).filter(function (x) { return x.id !== n.id; });
       if (!vide) L.push(n);
@@ -157,16 +182,18 @@
       return r;
     }
     function rendre(focus) {
-      zone.textContent = "";
+      zone.textContent = ""; barre2.style.display = n.l ? "none" : "";
       if (n.l) {
         n.l.forEach(function (it) { zone.appendChild(ligne(it, focus)); });
         zone.appendChild(bouton("＋ Élément", function () { var neu = { t: "", d: false }; n.l.push(neu); rendre(neu); }));
-      } else { zone.appendChild(texte); setTimeout(ajuster, 0); }
+      } else zone.appendChild(texte);
     }
+    var avert = false;
     function basculer() {
-      if (n.l) { n.texte = n.l.map(function (i) { return i.t; }).join("\n"); n.l = null; texte.value = n.texte; }
+      if (n.l) { n.texte = n.l.map(function (i) { return i.t; }).join("\n"); n.l = null; n.html = null; texte.innerHTML = enHtml(n); }
       else {
-        n.texte = texte.value;
+        if (texte.querySelector("h1,h2,h3,b,i,u,font,span,hr,blockquote") && !avert) { avert = true; etat.textContent = "⚠️ Passer en liste enlève le style. Touche encore pour confirmer."; return; }
+        lireTexte(); n.html = null;
         n.l = n.texte.split("\n").filter(function (s) { return s.trim(); }).map(function (s) { return { t: s.replace(/^\s*[-•*☐☑✔]\s*/, ""), d: false }; });
         if (!n.l.length) n.l.push({ t: "", d: false });
       }
@@ -175,7 +202,7 @@
     }
     function ajouterDicte(phrase) {
       if (n.l) { n.l.push({ t: phrase, d: false }); sauver(); rendre(); }
-      else { texte.value += (texte.value && !/\s$/.test(texte.value) ? " " : "") + phrase; ajuster(); sauver(); }
+      else { texte.appendChild(document.createTextNode(" " + phrase)); sauver(); }
     }
     function dicter() {
       var r = new SR(); r.lang = "fr-FR"; r.interimResults = false;
@@ -208,7 +235,27 @@
       pal.appendChild(b);
     });
     titre.oninput = sauver; tag.onchange = sauver;
-    texte.oninput = function () { ajuster(); sauver(); };
+    function memoriser() { var s = getSelection(); if (s.rangeCount && texte.contains(s.anchorNode)) sel = s.getRangeAt(0).cloneRange(); }
+    function faire(cmd, val) {
+      texte.focus(); if (sel) { var s = getSelection(); s.removeAllRanges(); s.addRange(sel); }
+      document.execCommand("styleWithCSS", false, cmd === "hiliteColor"); document.execCommand(cmd, false, val); memoriser(); sauver();
+    }
+    function outil(t, nom, cmd, val) { var b = bouton(t, function () { faire(cmd, val); }); b.title = nom; b.setAttribute("aria-label", nom); b.onpointerdown = b.onmousedown = function (e) { e.preventDefault(); }; barre2.appendChild(b); }
+    function menu(nom, options, cmd) {
+      var s = el("select", { "aria-label": nom }, [el("option", { value: "", text: nom })].concat(options.map(function (o) { return el("option", { value: o[1], text: o[0] }); })));
+      s.onchange = function () { if (s.value) faire(cmd, s.value); s.value = ""; }; barre2.appendChild(s);
+    }
+    menu("Style", [["Grand titre", "H1"], ["Titre", "H2"], ["Sous-titre", "H3"], ["Texte normal", "P"], ["Encadré", "BLOCKQUOTE"]], "formatBlock");
+    menu("Police", [["Simple", "sans-serif"], ["Livre", "serif"], ["Manuscrite", "cursive"], ["Machine", "monospace"]], "fontName");
+    menu("Taille", [["Petite", "2"], ["Normale", "3"], ["Grande", "5"], ["Très grande", "6"]], "fontSize");
+    menu("🎨 Couleur", [["Noir / auto", "#64748b"], ["Rouge", "#dc2626"], ["Bleu", "#2563eb"], ["Vert", "#16a34a"], ["Violet", "#7c3aed"], ["Orange", "#ea580c"]], "foreColor");
+    menu("🖍️ Surligner", [["Jaune", "#fde68a"], ["Vert", "#bbf7d0"], ["Rose", "#fbcfe8"], ["Enlever", "transparent"]], "hiliteColor");
+    outil("G", "Gras", "bold"); outil("I", "Italique", "italic"); outil("S̲", "Souligner", "underline"); outil("a̶", "Barrer", "strikeThrough");
+    outil("• Liste", "Liste à puces", "insertUnorderedList"); outil("1. Liste", "Liste numérotée", "insertOrderedList");
+    outil("➖ Ligne", "Insérer une ligne", "insertHorizontalRule"); outil("⬅", "Aligner à gauche", "justifyLeft"); outil("↔", "Centrer", "justifyCenter");
+    outil("↩", "Annuler", "undo"); outil("↪", "Rétablir", "redo"); outil("✖ Style", "Effacer le style", "removeFormat");
+    texte.oninput = function () { memoriser(); sauver(); }; texte.onkeyup = texte.onpointerup = memoriser;
+    texte.onpaste = function (e) { e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); };
     m.onchange = function () { chapitres(); sauver(); };
     chapitres(); teinte(); rendre();
 
@@ -216,12 +263,16 @@
     if (bMic) barre.push(bMic);
     barre.push(bPart, bArch, suppr);
     z.textContent = "";
-    z.append(el("div", { "class": "r" }, barre), pal, el("div", { "class": "r" }, [m, tag]), titre, chap, zone, etat);
+    z.append(el("div", { "class": "r" }, barre), pal, el("div", { "class": "r" }, [m, tag]), titre, chap, barre2, zone, etat);
   }
 
   function exporter() {
     var txt = lire(cle(), []).map(function (n) { return "[" + n.m + "] " + (n.titre || "Sans titre") + (n.tag ? " (" + n.tag + ")" : "") + "\n" + texteDe(n); }).join("\n\n----------\n\n");
     telecharger(txt, "mes-notes.txt", "text/plain");
+  }
+  function exporterWord() {
+    var h = lire(cle(), []).map(function (n) { var t = document.createElement("h1"), c = document.createElement("div"); t.textContent = n.titre || "Sans titre"; if (n.l) c.innerText = texteDe(n); else c.innerHTML = enHtml(n); return t.outerHTML + c.innerHTML; }).join("<hr>");
+    telecharger('<html><head><meta charset="utf-8"></head><body>' + h + "</body></html>", "mes-notes.doc", "application/msword");
   }
   function exporterJson() { telecharger(JSON.stringify({ v: 1, notes: lire(cle(), []) }), "sauvegarde-notes.json", "application/json"); }
   function importer(fichier) {
@@ -245,7 +296,7 @@
     var z = ouvrir();
     z.textContent = "";
     z.append(el("h2", { text: "🎉 Quoi de neuf les amis ?" }),
-      el("p", { text: "📝 Le bloc-notes a fait peau neuve : notes en couleur, épingles, listes à cocher, archives, dictée vocale, recherche et sauvegarde. Touche le bouton 📝." }),
+      el("p", { text: "📝 Nouveau : ton bloc-notes devient un petit Word ! Grands titres, polices, couleurs, surligneur, listes et lignes. Touche 📝 et ouvre les 2 exemples." }),
       el("p", { text: "📶 L’Académie marche hors ligne : tes points partent au classement dès que la connexion revient." }),
       el("p", { text: "🎓 Espace Réviser : flashcards, fiches, examens blancs, progression, dates d’examen, minuteur et aide IA." }),
       el("p", { text: "👋 C’est Alli : si un truc coince, ou si tu veux juste discuter, viens me voir. Je serai content de faire ta connaissance !" }),
